@@ -742,47 +742,66 @@
     body.lefty #aimBtn { right:auto; left:calc(88px + env(safe-area-inset-left,0px)); }
   }
 
-  /* v4.2 Radar / Minimap Pack: compact north-up radar. Default slot is
-     the top-left column under the top strip (chat shifts below it);
-     portrait keeps the v3.9 strip + collapsed players panel clear and
-     the crosshair untouched; short landscape parks it beside the
-     vitals plate instead of squeezing the chat/dash column.
-     pointer-events:none everywhere: it can never eat a touch. */
+  /* v4.2 Tactical Minimap & Callouts Pack: compact north-up radar.
+     Default slot is the top-left column under the top strip (chat
+     shifts below it); portrait keeps the v3.9 strip + collapsed
+     players panel clear and the crosshair untouched; short
+     landscape parks it beside the vitals plate instead of squeezing
+     the chat/dash column. --radarScale = Small 1 / Medium 1.45 /
+     tap-expanded 2.05 (transient); chat/toast offsets track it so
+     nothing ever slides under the map. The callout label sits
+     under the canvas inside the same plate. Touch: only the radar
+     plate itself takes taps (expand/collapse) and isUiTarget keeps
+     those fingers out of joystick/look/FIRE. */
+  #hud { --radarScale:1; }
+  body.radarMed #hud { --radarScale:1.45; }
+  body.radarBig #hud { --radarScale:2.05; }
   #radarWrap {
     position:absolute; left:calc(12px + env(safe-area-inset-left,0px));
     top:calc(58px * var(--hudScale) + 6px);
-    width:calc(96px * var(--hudScale)); aspect-ratio:68/48;
+    width:min(calc(96px * var(--hudScale) * var(--radarScale)), 42vw);
     pointer-events:none; z-index:6; display:none;
     border:1px solid rgba(255,255,255,.3); border-radius:10px; overflow:hidden;
     background:rgba(8,12,30,.8); box-shadow:0 6px 18px rgba(0,0,0,.42);
   }
-  body.radarOn #radarWrap { display:block; }
-  #radarCanvas { width:100%; height:100%; display:block; pointer-events:none; }
+  body.radarOn #radarWrap { display:flex; flex-direction:column; }
+  body.touch #radarWrap { pointer-events:auto; }
+  #radarCanvas { width:100%; aspect-ratio:68/48; display:block; pointer-events:none; order:1; }
+  #radarCallout {
+    order:2; text-align:center; white-space:nowrap; overflow:hidden;
+    font-size:calc(9.5px * var(--hudScale)); line-height:1.35;
+    font-weight:900; letter-spacing:.03em; color:#ffd97a;
+    background:rgba(8,12,30,.92); padding:2px 4px;
+    border-top:1px solid rgba(255,255,255,.18);
+  }
   body.lefty #radarWrap { left:auto; right:calc(12px + env(safe-area-inset-right,0px)); }
-  body.radarOn #chatWrap { top:calc(72px + 80px / var(--hudScale)); }
-  body.radarOn #toasts { top:calc(108px + 44px / var(--hudScale)); }
+  body.radarOn #chatWrap { top:calc(89px + 80px / var(--hudScale) + (var(--radarScale) - 1) * 68px); }
+  body.radarOn #toasts { top:calc(125px + 44px / var(--hudScale) + (var(--radarScale) - 1) * 68px); }
   @media (max-width:640px) and (orientation:portrait) {
     #radarWrap { left:calc(8px + env(safe-area-inset-left,0px));
       top:calc(84px * var(--hudScale) + 6px + env(safe-area-inset-top,0px));
-      width:calc(78px * var(--hudScale)); border-radius:9px; }
+      width:min(calc(78px * var(--hudScale) * var(--radarScale)), 46vw);
+      border-radius:9px; }
     body.lefty #radarWrap { left:auto; right:calc(8px + env(safe-area-inset-right,0px)); }
-    body.radarOn #chatWrap { top:calc(139px + (14px + env(safe-area-inset-top,0px)) / var(--hudScale)); }
-    body.radarOn #toasts { top:calc(262px + env(safe-area-inset-top,0px)); }
+    body.radarOn #chatWrap { top:calc(156px + (14px + env(safe-area-inset-top,0px)) / var(--hudScale) + (var(--radarScale) - 1) * 55px); }
+    body.radarOn #toasts { top:calc(279px + env(safe-area-inset-top,0px) + (var(--radarScale) - 1) * 55px); }
   }
   @media (max-width:640px) and (orientation:landscape) {
     #radarWrap { left:calc(12px + env(safe-area-inset-left,0px)); top:118px;
-      width:calc(72px * var(--hudScale)); }
+      width:min(calc(72px * var(--hudScale) * var(--radarScale)), 34vw); }
     body.lefty #radarWrap { left:auto; right:calc(12px + env(safe-area-inset-right,0px)); }
-    body.radarOn #chatWrap { top:118px; left:calc(92px + env(safe-area-inset-left,0px));
+    body.radarOn #chatWrap { top:118px;
+      left:calc(20px + 72px * var(--radarScale) + env(safe-area-inset-left,0px));
       width:min(300px, calc(72vw / var(--hudScale))); }
-    body.lefty.radarOn #chatWrap { left:auto; right:calc(92px + env(safe-area-inset-right,0px)); }
+    body.lefty.radarOn #chatWrap { left:auto;
+      right:calc(20px + 72px * var(--radarScale) + env(safe-area-inset-right,0px)); }
     body.radarOn #toasts { top:308px; }
   }
   @media (min-width:641px) and (max-height:500px) and (orientation:landscape) {
     #radarWrap { top:auto;
       left:calc(50% + min(calc(178px * var(--hudScale)), calc(22vw + 8px)));
       bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-      width:calc(84px * var(--hudScale)); }
+      width:min(calc(84px * var(--hudScale) * var(--radarScale)), 26vw); }
     body.lefty #radarWrap { left:auto;
       right:calc(50% + min(calc(178px * var(--hudScale)), calc(22vw + 8px))); }
     body.radarOn #chatWrap { top:64px; }
@@ -823,7 +842,7 @@
     </div>
     <div id="playerRows"></div>
   </div>
-  <div id="radarWrap" aria-hidden="true"></div>
+  <div id="radarWrap" aria-hidden="true"><div id="radarCallout">Mid</div></div>
   <div id="netBanner" class="hidden" role="alert">
     <div class="nbTitle" id="netBannerTitle">Connection lost</div>
     <div class="nbMsg" id="netBannerMsg"></div>
@@ -916,7 +935,7 @@
           <li><b>Sound (v3.7):</b> every weapon sounds different — Rifle crack, SMG rapid pops, Marksman deep boom — and rival/bot fire gets quieter and pans left/right with distance and direction, so you can hear where shots come from. Volume, mute (<b>M</b> on desktop), and optional sound captions live under <b>⚙ Settings</b> in the menu and in-match; they save on your device. All sounds are made in code — no audio files.</li>
           <li><b>Accessibility (v3.8):</b> under <b>⚙ Settings</b> (menu and in-match) — HUD size (85–130%), crosshair color (white / green / cyan / magenta / yellow) with a thick + outlined option, reduce camera shake, reduce screen flash (the damage-direction arrow stays clear), chat text size, large nameplates, and damage numbers on/off. Hitmarkers also differ by shape, not just color: ✕ hit, bigger ✖ headshot, ★ KO, ○ shielded. Everything saves on your device, applies instantly, and has its own reset button that leaves sound/touch/name/bots alone.</li>
           <li><b>Performance (v4.0):</b> under <b>⚙ Settings</b> — <b>Quality Auto / High / Medium / Low</b> (Auto is the default: it watches your FPS and steps resolution, shadows, fog distance, and effect counts down or up with a cooldown so it never flip-flops mid-fight), a <b>Battery Saver</b> toggle (Low quality + 30 FPS cap for less heat), and an optional <b>FPS readout</b> next to your ammo. Everything applies instantly without reloading, saves on your device, and is local-only — it never changes gameplay or what other players see. Backgrounding the tab pauses rendering cleanly, and coming back never teleports anyone.</li>
-          <li><b>Radar / minimap (v4.2):</b> a compact north-up radar of 67 Yards (Long / Mid / Short, A &amp; B sites, cover silhouettes) with your marker and view cone. In Team Deathmatch your teammates show as ▲ Red / ● Blue shapes (BOT teammates have a dark centre dot); in Free-for-All only you show. <b>No wallhack:</b> enemies never show continuously — one only pings briefly (about 2.5s, fading) at the spot they fired from. Toggle the radar or just the enemy shot-pings under <b>⚙ Settings</b> (both on by default, saved on your device), or press <b>N</b> on desktop. It follows your HUD size and reduce-flash settings, never blocks touch, and is drawn locally — nothing extra is sent over the network.</li>
+          <li><b>Tactical minimap &amp; callouts (v4.2):</b> a compact north-up radar of 67 Yards (Long / Mid / Short, A &amp; B sites, spawn pads, cover silhouettes) with your arrow and view cone, plus a <b>callout label</b> under it naming where you are (Long A, Mid, Short B, A Site, B Site, West/East Spawn…). In Team Deathmatch your teammates show as ▲ Red / ● Blue shapes (BOT teammates have a dark centre dot, downed teammates go hollow); in Free-for-All only you show. <b>No wallhack:</b> enemies never show continuously — one only pings briefly (about 2s, fading) at the spot they fired from. Tactical quick chat carries your callout too — “Help! (Mid)”. Under <b>⚙ Settings</b>: radar on/off, enemy shot-pings, and <b>Small / Medium</b> size (all saved on your device), or press <b>N</b> on desktop; on touch screens tap the radar to expand/collapse it. It follows your HUD size and reduce-flash settings and is drawn locally — nothing extra is sent over the network.</li>
           <li><b>Connection status (v3.2):</b> the top-left plate shows connecting / connected / reconnecting / disconnected with a <b>measured ping</b> (or last-sync time when ping can't be measured, e.g. an older version). The player list (top-right) shows who's in the room, who the host is, and each player's connection state. Copy code / Copy invite buttons are there too, with a manual-copy box if an embed blocks the clipboard.</li>
         </ul>
       </div>
@@ -926,11 +945,12 @@
       <summary>Update list</summary>
       <div class="body">
         <!-- Future updates: add a new version block at the TOP of this list. -->
-        <p style="margin:4px 0"><b>v4.2 — Radar / Minimap Pack (2026-12-18)</b></p>
+        <p style="margin:4px 0"><b>v4.2 — Tactical Minimap &amp; Callouts Pack (2026-12-18)</b></p>
         <ul>
-          <li><b>New compact radar:</b> a north-up minimap of the real 67 Yards layout — Long / Mid / Short lanes, walls and cover silhouettes, A and B site labels, and a north marker — drawn locally on a small canvas (no new external assets). Your marker sits at your real position with a view-direction cone; in Team Deathmatch teammates show persistently as ▲ Red / ● Blue shape markers matching the v4.1 readability (BOT teammates get a dark centre dot, downed teammates fade), while Free-for-All shows only you.</li>
-          <li><b>No wallhack:</b> enemies are never shown continuously. An enemy appears only as a brief fading ping (about 2.5 seconds) where they fired from, derived from the existing local shot events — bots, host, and remote guests included, with no multiplayer protocol change, so older clients still join and host authority is unchanged. Reduce-flash softens the ping to a steady fading marker.</li>
-          <li><b>Placement + settings:</b> the radar tucks into the top-left column (chat shifts below it; mirrored in left-handed layout; beside the HP plate in short landscape), stays compact in portrait clear of the timer, scoreboard, chat, killfeed, players panel, and touch buttons, is pointer-events-none so multi-touch move/look/FIRE is untouched, and the crosshair stays completely clear. It follows your HUD-size setting, redraws throttled (~12 Hz, slower in Battery Saver) reusing one canvas, and has persisted <b>Radar</b> and <b>Enemy shot pings</b> toggles under ⚙ Settings (both on by default) plus <b>N</b> on desktop — never while typing in chat.</li>
+          <li><b>New compact radar:</b> a north-up minimap of the real 67 Yards layout — Long / Mid / Short lanes, walls and cover silhouettes, A and B site labels, and a north marker — drawn locally on a small canvas (no new external assets). Your arrow sits at your real position with a view-direction cone; hollow diamonds mark the real west/east spawn pads. In Team Deathmatch teammates show persistently as ▲ Red / ● Blue shape markers matching the v4.1 readability (BOT teammates get a dark centre dot, downed/respawning teammates go hollow), while Free-for-All shows only you.</li>
+          <li><b>No wallhack:</b> enemies are never shown continuously. An enemy appears only as a brief fading ping (about 2 seconds) where they fired from, derived from the existing local shot events — bots, host, and remote guests included, with no multiplayer protocol change, so older clients still join and host authority is unchanged. Reduce-flash softens the ping to a steady fading marker.</li>
+          <li><b>Callouts:</b> a label under the radar names your current area — Long, Long A, A Site, Mid, Short, Short B, B Site, West/East Spawn — computed from your position in the real map zones and updated as you move. Tactical quick-chat phrases (Rush A!, Rush B!, Mid!, Help!, On my way, Enemy spotted) append it as a plain-text tag like “Help! (Mid)”, so teammates know where you are with no protocol change and older clients read it fine.</li>
+          <li><b>Placement + settings:</b> the radar tucks into the top-left column (chat and toasts shift below it at every size; mirrored in left-handed layout; beside the HP plate in short landscape), stays compact in portrait clear of the timer, scoreboard, chat, killfeed, players panel, and touch buttons, and the crosshair stays completely clear. On touch screens tap the radar to expand it and tap again to shrink it — that finger never starts the joystick, look-drag, or FIRE, so multi-touch is untouched. It follows your HUD-size setting, redraws throttled (~12 Hz, slower in Battery Saver) reusing one canvas, and has persisted <b>Radar</b>, <b>Enemy shot pings</b>, and <b>Small / Medium size</b> settings under ⚙ Settings (on / on / Small by default) plus <b>N</b> on desktop — never while typing in chat.</li>
           <li><b>Untouched:</b> bot difficulty/damage/reaction, aim assist strength, spawn protection, weapon balance, difficulty defaults, room-code multiplayer with no accounts, the v3.9 compact portrait phone UI, v4.0 performance settings, and v4.1 Team Deathmatch. The Google Sites embed is unchanged and the downloadable standalone file packs this v4.2 build. No new external assets; existing CC0 Poly Haven credits below stand.</li>
         </ul>
         <p style="margin:10px 0 4px"><b>v4.1 — Mode Pack: Team Deathmatch polish (2026-12-18)</b></p>
@@ -1195,13 +1215,18 @@
     <button class="ghostBtn" id="a11yResetBtn" type="button">Reset accessibility settings</button>
     <h3 class="setHead">Radar / minimap</h3>
     <div class="setRow">
-      <div class="setLab"><b>Radar minimap</b><small>North-up map of 67 Yards with your marker + view cone, A/B sites, and (in Team Deathmatch) ▲/● teammate markers. Press N on desktop to toggle. Never blocks touch or the crosshair.</small></div>
+      <div class="setLab"><b>Radar minimap</b><small>North-up map of 67 Yards with your marker + view cone, A/B sites, and (in Team Deathmatch) ▲/● teammate markers. Press N on desktop to toggle; on touch screens tap the radar to expand/collapse it (that tap never moves, looks, or fires).</small></div>
       <input type="checkbox" id="setRadar" aria-label="Radar minimap" checked />
     </div>
     <div class="setRow">
       <div class="setLab"><b>Enemy shot pings</b><small>An enemy pings briefly where they fired from, then fades — enemies are never shown continuously (no wallhack). Off = radar shows only you and your team.</small></div>
       <input type="checkbox" id="setRadarPings" aria-label="Enemy shot pings" checked />
     </div>
+    <div class="botRow">
+      <span class="botLab">RADAR SIZE<small>Small / Medium</small></span>
+      <div class="seg" id="radarSizeSeg" role="group" aria-label="Radar size"></div>
+    </div>
+    <p class="botNote">The label under the radar is your current callout (Long A, Mid, B Site…). On touch screens, tap the radar to expand it for a closer look and tap again to shrink it back.</p>
     <h3 class="setHead">Performance</h3>
     <div class="botRow">
       <span class="botLab">QUALITY<small>Graphics</small></span>
@@ -1560,8 +1585,8 @@ document.addEventListener('visibilitychange', function(){
    Quality/Battery behaviour is untouched. The canvas is created in
    JS because the standalone exporter strips canvas elements; the
    exported file simply re-creates it on load. */
-var RADAR_DEFAULTS = { on:true, pings:true };
-var radarSettings = { on:true, pings:true };
+var RADAR_DEFAULTS = { on:true, pings:true, size:'small' };
+var radarSettings = { on:true, pings:true, size:'small' };
 var RADAR_KEY = 'blaster67.radarSettings.v1';
 (function loadRadarSettings(){
   try{
@@ -1570,6 +1595,7 @@ var RADAR_KEY = 'blaster67.radarSettings.v1';
     var r = JSON.parse(raw);
     radarSettings.on = r.on !== false;
     radarSettings.pings = r.pings !== false;
+    radarSettings.size = r.size === 'medium' ? 'medium' : 'small';
   }catch(e){}
 })();
 function saveRadarSettings(){
@@ -1577,7 +1603,7 @@ function saveRadarSettings(){
 }
 var radarCanvas = null, radarCtx = null, radarBase = null, radarLastDrawAt = 0;
 var radarPings = [];   /* {id,x,z,team,at} — enemy shot pings only */
-var RADAR_PING_MS = 2500;
+var RADAR_PING_MS = 2000;
 function radarEnsureCanvas(){
   var wrap = $('radarWrap'); if (!wrap) return null;
   if (!radarCanvas || radarCanvas.parentNode !== wrap){
@@ -1590,12 +1616,52 @@ function radarEnsureCanvas(){
   }
   return radarCtx;
 }
+/* current-area callout from the real 67 Yards zones: sites are the
+   raised-platform ends of the lanes (divider gaps at |x| 18.5..21.5),
+   spawns are the west/east plazas (pads at |x| 27..30, |z| <= 4),
+   Long = north lane (z <= -12), Short = south lane (z >= 12). */
+function calloutAt(x, z){
+  if (z <= -12) return x >= 19 ? 'A Site' : (x >= -8 ? 'Long A' : 'Long');
+  if (z >= 12)  return x <= -19 ? 'B Site' : (x <= 8 ? 'Short B' : 'Short');
+  if (x <= -24) return 'West Spawn';
+  if (x >= 24)  return 'East Spawn';
+  return 'Mid';
+}
+var radarCalloutShown = '';
+function radarUpdateCallout(me){
+  var label = me ? calloutAt(me.x, me.z) : '';
+  if (label === radarCalloutShown) return;
+  radarCalloutShown = label;
+  var el = $('radarCallout'); if (el) el.textContent = label || 'Mid';
+}
 function syncRadarUI(){
   var a = $('setRadar'); if (a) a.checked = !!radarSettings.on;
   var b = $('setRadarPings'); if (b) b.checked = !!radarSettings.pings;
+  var box = $('radarSizeSeg');
+  if (box){
+    if (!box.children.length){
+      [['small','Small'],['medium','Medium']].forEach(function(o){
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = o[1];
+        btn.setAttribute('data-val', o[0]);
+        btn.addEventListener('click', function(){
+          radarSettings.size = o[0];
+          saveRadarSettings(); applyRadarSettings();
+          if (typeof sfx !== 'undefined' && sfx.click) sfx.click();
+        });
+        box.appendChild(btn);
+      });
+    }
+    Array.from(box.children).forEach(function(btn){
+      btn.setAttribute('aria-pressed',
+        btn.getAttribute('data-val') === radarSettings.size ? 'true' : 'false');
+    });
+  }
 }
 function applyRadarSettings(){
   document.body.classList.toggle('radarOn', !!radarSettings.on);
+  document.body.classList.toggle('radarMed', radarSettings.size === 'medium');
+  if (!radarSettings.on) document.body.classList.remove('radarBig');
   if (radarSettings.on){ radarEnsureCanvas(); radarLastDrawAt = 0; }
   if (!radarSettings.pings) radarPings.length = 0;
   syncRadarUI();
@@ -1638,6 +1704,16 @@ function radarBuildBase(){
     g.fillRect(X(w.x-w.w/2), Z(w.z-w.d/2),
                Math.max(2, w.w*4), Math.max(2, w.d*4));
   });
+  /* spawn pads: hollow diamonds at the real SPAWN_W / SPAWN_E spots */
+  var pads = [];
+  if (typeof SPAWN_W !== 'undefined') pads = pads.concat(SPAWN_W);
+  if (typeof SPAWN_E !== 'undefined') pads = pads.concat(SPAWN_E);
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.6;
+  pads.forEach(function(p){
+    var px = X(p[0]), pz = Z(p[1]);
+    g.beginPath(); g.moveTo(px, pz-5); g.lineTo(px+5, pz);
+    g.lineTo(px, pz+5); g.lineTo(px-5, pz); g.closePath(); g.stroke();
+  });
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = '900 16px system-ui, sans-serif';
   g.fillStyle = 'rgba(255,255,255,.66)';
@@ -1645,6 +1721,10 @@ function radarBuildBase(){
   g.fillText('LONG', X(-19), Z(-18));
   g.fillText('MID', X(0), Z(7.2));
   g.fillText('SHORT', X(19), Z(18));
+  g.font = '900 11px system-ui, sans-serif';
+  g.fillStyle = 'rgba(255,255,255,.5)';
+  g.fillText('SPAWN', X(-28.5), Z(-8.6));
+  g.fillText('SPAWN', X(28.5), Z(8.6));
   g.font = '900 30px system-ui, sans-serif';
   g.fillStyle = '#ffc53d';
   g.fillText('A', X(28), Z(-18.5));
@@ -1691,16 +1771,22 @@ function radarDraw(now){
     g.globalAlpha = 1;
   }
   var me = (typeof players !== 'undefined') ? players.get(myId) : null;
+  radarUpdateCallout(me);
   /* teammates (TDM only): persistent ▲/● shapes; BOT = dark centre dot */
   if (me && typeof isTdm === 'function' && isTdm()){
     players.forEach(function(p){
       if (p === me || p.placeholder || !isAllyOfMe(p)) return;
       var bot = !!p.isBot;
-      g.globalAlpha = p.deadT > 0 ? 0.35 : 1;
-      radarShape(g, X(p.x), Z(p.z), bot ? 6 : 7, p.team,
-                 TEAMS[p.team].css, '#fff');
-      g.fillStyle = bot ? 'rgba(10,14,38,.9)' : '#fff';
-      g.beginPath(); g.arc(X(p.x), Z(p.z), bot ? 2.1 : 1.8, 0, 6.2832); g.fill();
+      if (p.deadT > 0){   /* down/respawning: hollow, never a solid dot */
+        g.globalAlpha = 0.85;
+        radarShape(g, X(p.x), Z(p.z), bot ? 6 : 7, p.team,
+                   null, TEAMS[p.team].css);
+      } else {
+        radarShape(g, X(p.x), Z(p.z), bot ? 6 : 7, p.team,
+                   TEAMS[p.team].css, '#fff');
+        g.fillStyle = bot ? 'rgba(10,14,38,.9)' : '#fff';
+        g.beginPath(); g.arc(X(p.x), Z(p.z), bot ? 2.1 : 1.8, 0, 6.2832); g.fill();
+      }
       g.globalAlpha = 1;
     });
   }
@@ -1755,6 +1841,15 @@ function radarShotPing(ev, shooter){
   if (radarPings.length > 24) radarPings.shift();
 }
 applyRadarSettings();
+(function(){
+  var wrap = $('radarWrap'); if (!wrap) return;
+  wrap.addEventListener('click', function(){
+    if (!document.body.classList.contains('touch')) return;
+    if (!radarSettings.on || (typeof mode !== 'undefined' && mode === 'menu')) return;
+    document.body.classList.toggle('radarBig');
+    radarLastDrawAt = 0;
+  });
+})();
 
 function saveAudioSettings(){
   try{ if (window.localStorage) window.localStorage.setItem(AUDIO_KEY, JSON.stringify(audioSettings)); }catch(e){}
@@ -4547,7 +4642,15 @@ function submitChat(){
 }
 function sendQuickChat(i){
   if (i<0 || i>=QUICK_CHAT.length) return;
-  if (sendChat(QUICK_CHAT[i], true)){ $('chatInput').value=''; closeChat(false); }
+  var text = QUICK_CHAT[i];
+  /* tactical phrases carry your callout as a plain-text tag, e.g.
+     "Help! (Mid)" — same chat message, no protocol change, so
+     older clients read it fine. */
+  if ([2,3,4,5,10,11].indexOf(i) >= 0 && typeof calloutAt === 'function'){
+    var me = players.get(myId);
+    if (me) text += ' (' + calloutAt(me.x, me.z) + ')';
+  }
+  if (sendChat(text, true)){ $('chatInput').value=''; closeChat(false); }
 }
 (function buildQuickChat(){
   var box = $('chatQuick');
@@ -5980,7 +6083,7 @@ function markTouch(){
 }
 function inGameInput(){ return mode!=='menu' && phase==='playing' && !settingsOpen && !chatOpen && !quickOpen; }
 function isUiTarget(t){
-  return !!(t && t.closest && t.closest('button,input,textarea,select,a,summary,.card,#netBanner,#playerList,#copyBox,#settingsOverlay,#chatWrap'));
+  return !!(t && t.closest && t.closest('button,input,textarea,select,a,summary,.card,#netBanner,#playerList,#copyBox,#settingsOverlay,#chatWrap,#radarWrap'));
 }
 /* v3.3: touch look speed from settings; fine-aim slows it while FIRE is held.
    Applied directly to each drag delta — no smoothing, so aim never feels floaty. */
@@ -6639,7 +6742,7 @@ $('settingsResetBtn').addEventListener('click', function(){
   perfSettings = { quality:PERF_DEFAULTS.quality, battery:PERF_DEFAULTS.battery,
     showFps:PERF_DEFAULTS.showFps };
   savePerfSettings(); applyQuality();
-  radarSettings = { on:RADAR_DEFAULTS.on, pings:RADAR_DEFAULTS.pings };
+  radarSettings = { on:RADAR_DEFAULTS.on, pings:RADAR_DEFAULTS.pings, size:RADAR_DEFAULTS.size };
   saveRadarSettings(); applyRadarSettings();
   settingsChanged();
 });
@@ -6814,6 +6917,8 @@ $('downloadBtn').addEventListener('click', function(){
       var el=clone.querySelector(sel); if (el) el.removeAttribute('checked');
     });
     var pqC = clone.querySelector('#perfQualitySeg'); if (pqC) pqC.innerHTML='';
+    var rsC = clone.querySelector('#radarSizeSeg'); if (rsC) rsC.innerHTML='';
+    var rcC = clone.querySelector('#radarCallout'); if (rcC) rcC.textContent = 'Mid';
     var pnC = clone.querySelector('#perfNote'); if (pnC) pnC.textContent='';
     var volC = clone.querySelector('#setVolume');
     if (volC){ volC.setAttribute('value','80'); }
@@ -6871,7 +6976,7 @@ $('downloadBtn').addEventListener('click', function(){
     if (status){ status.textContent='One player creates a room and shares the 6-letter code. Friends join from anywhere — no account needed.'; status.className=''; }
     var nameIn = clone.querySelector('#nameInput'); if (nameIn) nameIn.setAttribute('value', myName());
     var err = clone.querySelector('#errBox'); if (err) err.removeAttribute('style');
-    if (clone.querySelector('body')) clone.querySelector('body').classList.remove('touch','lefty','chatHidden','chatTyping','crossThick','chatLarge','chatXL','tdm','radarOn');
+    if (clone.querySelector('body')) clone.querySelector('body').classList.remove('touch','lefty','chatHidden','chatTyping','crossThick','chatLarge','chatXL','tdm','radarOn','radarMed','radarBig');
     var joyC = clone.querySelector('#joy');
     if (joyC){ joyC.removeAttribute('style'); joyC.classList.remove('active'); }
     var joyK = clone.querySelector('#joyKnob'); if (joyK) joyK.removeAttribute('style');
@@ -7288,6 +7393,8 @@ window.__arenaState = function(){
            shadows:perfProfile().shadows, shadowSize:perfProfile().shadow,
            tracerCap:perfProfile().tracerCap }, 
     radar:{ on:radarSettings.on, pings:radarSettings.pings,
+            size:radarSettings.size, callout:radarCalloutShown,
+            expanded:document.body.classList.contains('radarBig'),
             activePings:radarPings.length },
     roomBots:{ fill:roomBotFill, diff:roomBotDiff },
     players:Array.from(players.values()).map(function(p){
