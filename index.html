@@ -72,12 +72,16 @@
   /* v8.5: menu damage-numbers box shares the same shell */
   /* v8.6: menu field-of-view box shares the same shell */
   /* v8.7: menu left-handed touch box shares the same shell */
-  .soundBox, .sensBox, .dmgBox, .fovBox, .leftyBox { margin-top:12px; border:1px solid rgba(255,255,255,.16); border-radius:14px;
+  /* v8.8: menu graphics quality box shares the same shell */
+  .soundBox, .sensBox, .dmgBox, .fovBox, .leftyBox, .gfxBox { margin-top:12px; border:1px solid rgba(255,255,255,.16); border-radius:14px;
     padding:4px 12px 10px; background:rgba(255,255,255,.05); }
-  .soundBox .setRow:first-of-type, .sensBox .setRow:first-of-type, .dmgBox .setRow:first-of-type, .fovBox .setRow:first-of-type, .leftyBox .setRow:first-of-type { border-top:0; }
+  .soundBox .setRow:first-of-type, .sensBox .setRow:first-of-type, .dmgBox .setRow:first-of-type, .fovBox .setRow:first-of-type, .leftyBox .setRow:first-of-type, .gfxBox .setRow:first-of-type { border-top:0; }
   .leftyBox .setRow input[type="checkbox"], #setLefty { width:44px; height:44px; }   /* v8.7: big phone tap target, both places */
-  .soundBtnRow, .sensBtnRow, .fovBtnRow { display:flex; gap:10px; flex-wrap:wrap; padding-top:10px; }
-  .soundBtnRow .smallBtn, .sensBtnRow .smallBtn, .fovBtnRow .smallBtn { flex:1 1 140px; margin:0; min-height:48px; }
+  .soundBtnRow, .sensBtnRow, .fovBtnRow, .gfxBtnRow { display:flex; gap:10px; flex-wrap:wrap; padding-top:10px; }
+  .soundBtnRow .smallBtn, .sensBtnRow .smallBtn, .fovBtnRow .smallBtn, .gfxBtnRow .smallBtn { flex:1 1 140px; margin:0; min-height:48px; }
+  /* v8.8: full-width selector so Auto/High/Balanced/Performance fit a phone */
+  .gfxBox .botRow, .gfxRow { display:block; }
+  .gfxBox .botLab, .gfxRow .botLab { width:auto; display:block; margin-bottom:6px; }
   .botBox { margin-top:12px; border:1px solid rgba(255,255,255,.16); border-radius:14px;
     padding:10px 12px 8px; background:rgba(255,255,255,.05); }
   .botRow { display:flex; align-items:center; gap:10px; padding:5px 0; }
@@ -129,8 +133,7 @@
   .chip .teamShape { font-weight:900; font-size:11px; }
   .plRow .badge.team0 { background:#ff4655; color:#fff; }
   .plRow .badge.team1 { background:#3d8bff; color:#fff; }
-  #modeSeg button[data-value="tdm"][aria-pressed="true"],
-  #modeSeg2 button[data-value="tdm"][aria-pressed="true"] {
+  #modeSeg button[data-value="tdm"][aria-pressed="true"] {   /* v9.1: PLAY only */
     background:linear-gradient(90deg,#ff4655 0 50%,#3d8bff 50% 100%);
     color:#fff; border-color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); }
   #finalScores .row .teamBadge { flex:none; font-size:10px; font-weight:900; letter-spacing:.08em;
@@ -265,12 +268,15 @@
   body.lefty #playerList { right:auto; left:calc(12px + env(safe-area-inset-left,0px)); }
   /* v3.2: compact player list + connection banner + manual-copy fallback */
   #playerList {
-    position:absolute; top:64px; right:12px; width:196px; pointer-events:auto;
+    /* v8.9 (Han's bug report): display-only — camera drags starting on
+       the PLAYERS panel pass straight through; only its copy buttons tap */
+    position:absolute; top:64px; right:12px; width:196px; pointer-events:none;
     background:rgba(10,14,38,.72); border:1px solid rgba(255,255,255,.16);
     border-radius:12px; padding:7px 9px; backdrop-filter: blur(6px); font-size:12px;
   }
   #playerList .plHead { display:flex; align-items:center; gap:5px; font-size:10px; font-weight:900; letter-spacing:.12em; color:#9fb2ff; }
   #playerList .plHead .sp { flex:1; }
+  #playerList button { pointer-events:auto; }
   #playerList .plHead button {
     min-height:26px; padding:1px 7px; border-radius:7px; font-size:10.5px; font-weight:800;
     border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff;
@@ -1000,7 +1006,7 @@
      plate beside ammo — never over the crosshair or touch buttons */
   #fpsReadout { color:#8ef0b3; font-size:11px; font-weight:900;
     font-variant-numeric:tabular-nums; white-space:nowrap; }
-  #perfQualitySeg button { font-size:11.5px; padding:4px 1px; }
+  #perfQualitySeg button, #menuPerfQualitySeg button { font-size:11.5px; padding:4px 1px; min-height:48px; }   /* v8.8: big phone tap targets, both places */
   #rotateHint {
     position:absolute; top:24%; left:50%; transform:translateX(-50%);
     background:rgba(10,14,38,.85); border:1px solid rgba(255,197,61,.6); color:#fff;
@@ -1162,14 +1168,15 @@
   #endBests .newBest, #menuBests .newBest { color:#ffc53d; font-weight:900; }
   #menuBests { margin:8px 2px 0; }
   #menuBests:empty, #endBests:empty { display:none; }
-  /* in-match personal stats: hold Tab (desktop) or tap the scoreboard
-     strip (touch). Parked under the top strip — centre stays clear and
-     it never sits over the touch buttons. */
-  #scoreboard { pointer-events:auto; cursor:pointer; }
+  /* in-match personal stats: hold Tab (desktop). Parked under the top
+     strip — centre stays clear and it never sits over touch buttons.
+     v8.9 (Han's bug report): score strip + stats panel are display-only,
+     pointer-events none, so look-drags starting on them rotate. */
+  #scoreboard { pointer-events:none; }
   #statsPanel {
     position:absolute; top:calc(64px * var(--hudScale) + 8px); left:50%;
     transform:translateX(-50%); width:min(348px,92vw); z-index:10;
-    pointer-events:auto; cursor:pointer;
+    pointer-events:none;
     background:rgba(8,11,32,.92); border:1px solid rgba(255,197,61,.5);
     border-radius:14px; padding:10px 12px 8px; backdrop-filter:blur(8px);
     box-shadow:0 16px 40px rgba(0,0,0,.5);
@@ -1457,7 +1464,7 @@
     background:rgba(8,12,30,.8); box-shadow:0 6px 18px rgba(0,0,0,.42);
   }
   body.radarOn #radarWrap { display:flex; flex-direction:column; }
-  body.touch #radarWrap { pointer-events:auto; }
+  body.touch #radarWrap { pointer-events:none; }   /* v8.9: minimap frame never eats a camera drag (Han) */
   #radarCanvas { width:100%; aspect-ratio:68/48; display:block; pointer-events:none; order:1; }
   #radarCallout {
     order:2; text-align:center; white-space:nowrap; overflow:hidden;
@@ -1787,11 +1794,124 @@
     font-weight:800; color:#8ef0b3; line-height:1.4; }
   #acctTransferMsg.err { color:#ff9d8a; }
   #acctTransferMsg:empty { min-height:0; margin-top:0; }
+  /* v8.9 account gate: big clean first screen, menu only after login */
+  #gateOverlay { z-index:15; }
+  .gateCard { width:min(460px,96vw); padding:26px 22px 20px; }
+  .gateTag { font-size:16px; margin:8px 0 2px; }
+  .gateContinue { min-height:74px; font-size:21px; line-height:1.2;
+    color:#06231a; background:linear-gradient(180deg,#7ef0b2,#2ec4b6);
+    box-shadow:0 8px 20px rgba(46,196,182,.35); }
+  .gateContinue small { display:block; font-size:13px; font-weight:800; margin-top:3px; }
+  #gateOverlay label.f { font-size:12px; margin-top:16px; }
+  #gateOverlay #acctUser, #gateOverlay #acctPin {
+    min-height:58px; font-size:18px; border-radius:14px; }
+  #gateOverlay .acctBtnRow { margin-top:16px; }
+  #gateOverlay .acctBtn { min-height:60px; font-size:18px; border-radius:14px; }
+  #gateOverlay .acctRow { min-height:58px; }
+  .gateNote { margin-top:16px; }
   @media (max-width:480px) {
+    .gateCard { padding:20px 16px 16px; }
     .acctAvatar { width:38px; height:38px; font-size:17px; }
     .acctWho b { white-space:normal; font-size:15px; }
     .acctToggle { padding:8px 10px; }
     .acctBox { padding:10px; }
+  }
+  /* v9.0 main menu redesign (Han's idea): big clean PLAY / ACCOUNT /
+     SETTINGS / HOW TO PLAY home screen; everything else lives behind
+     sub-screens with a big Back button. Menu-only, no gameplay change. */
+  #menuHome .homeTag { margin:6px 0 2px; color:#c3cdf5; font-size:15px; line-height:1.45; }
+  #menuHome .homeTag b { color:#fff; }
+  #homeWho { margin:8px 2px 0; font-size:14px; font-weight:900; color:#ffd97a; min-height:20px; }
+  #homeWho:empty { min-height:0; margin-top:0; }
+  .menuNav { display:flex; flex-direction:column; gap:12px; margin-top:14px; }
+  .menuNavBtn { width:100%; min-height:78px; border-radius:16px; text-align:left;
+    padding:12px 18px; border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.09); color:#fff; }
+  .menuNavBtn .navName { display:block; font-size:27px; font-weight:900;
+    letter-spacing:.03em; line-height:1.1; }
+  .menuNavBtn .navSub { display:block; margin-top:3px; font-size:13.5px;
+    font-weight:700; color:#c3cdf5; line-height:1.35; }
+  .menuNavBtn:active { transform:scale(.985); }
+  #navPlayBtn { min-height:88px; border:none; color:#06231a;
+    background:linear-gradient(180deg,#7ef0b2,#2ec4b6);
+    box-shadow:0 8px 20px rgba(46,196,182,.35); }
+  #navPlayBtn .navName { font-size:32px; }
+  #navPlayBtn .navSub { color:#0a3d33; }
+  .menuSecondary { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .menuSecondary button { flex:1 1 160px; min-height:52px; margin:0;
+    border-radius:12px; border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.06); color:#d6ddfb;
+    font-size:14.5px; font-weight:900; padding:8px 12px; }
+  .menuVersion { margin:12px 2px 2px; font-size:12.5px; font-weight:800; color:#9fb2ff; }
+  .menuScreenHead { display:flex; align-items:center; gap:12px; margin-top:4px;
+    position:sticky; top:-14px; z-index:3; padding:10px 0 8px;
+    background:rgba(11,16,42,.96); }  /* Back always reachable (v9.0) */
+  .menuBackBtn { flex:none; min-height:54px; padding:10px 18px; border-radius:14px;
+    border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.12);
+    color:#fff; font-size:17px; font-weight:900; }
+  .menuScreenHead h2 { margin:0; font-size:26px; font-weight:900; letter-spacing:.03em; }
+  #screenHow #howDetails { border-top:0; margin-top:6px; padding-top:0; }
+  #screenHow #howDetails > summary { display:none; }
+  @media (max-height:520px) {
+    .menuNav { gap:8px; margin-top:10px; }
+    .menuNavBtn { min-height:56px; padding:8px 16px; }
+    .menuNavBtn .navName { font-size:22px; }
+    #navPlayBtn { min-height:62px; }
+    #navPlayBtn .navName { font-size:25px; }
+    .menuSecondary { margin-top:10px; }
+    .menuSecondary button { min-height:46px; }
+    #menuHome .homeTag { font-size:13.5px; }
+  }
+  /* v9.1 settings cleanup (Han's idea): SETTINGS screen + \u2699 overlay
+     organised into Game / Controls / Audio / Display with bigger,
+     easier-to-tap controls (phone-friendly, UI only). */
+  .setSection { margin:18px 0 4px; padding:10px 14px; border-radius:14px;
+    border:1px solid rgba(255,201,61,.45); background:rgba(255,201,61,.09);
+    font-size:21px; font-weight:900; letter-spacing:.02em; line-height:1.2; }
+  .setSection small { display:block; margin-top:2px; font-size:13px;
+    font-weight:700; color:#c3cdf5; letter-spacing:0; line-height:1.4; }
+  .setSection:first-of-type { margin-top:12px; }
+  #screenSettings .setSection, #settingsCard .setSection { text-align:left; }
+  #screenSettings label.f { font-size:13px; margin:16px 2px 7px; }
+  #screenSettings .soundBox, #screenSettings .sensBox, #screenSettings .dmgBox,
+  #screenSettings .fovBox, #screenSettings .leftyBox, #screenSettings .gfxBox {
+    margin-top:0; padding:6px 14px 12px; border-radius:16px; }
+  #screenSettings .setRow, #settingsCard .setRow { padding:13px 0; gap:14px; }
+  #screenSettings .setRow .setLab b, #settingsCard .setRow .setLab b { font-size:17px; line-height:1.25; }
+  #screenSettings .setRow .setLab small, #settingsCard .setRow .setLab small {
+    font-size:13px; line-height:1.45; margin-top:3px; }
+  #screenSettings .setRow .setVal, #settingsCard .setRow .setVal {
+    font-size:16px; min-width:54px; }
+  #screenSettings .setRow input[type="range"], #settingsCard .setRow input[type="range"] {
+    width:170px; max-width:44vw; height:54px; flex:none; }
+  #screenSettings .setRow input[type="checkbox"], #settingsCard .setRow input[type="checkbox"] {
+    width:46px; height:46px; }
+  #screenSettings .smallBtn, #settingsCard .smallBtn {
+    min-height:56px; font-size:15px; padding:10px 16px; border-radius:13px; }
+  #screenSettings .seg button, #settingsCard .seg button {
+    min-height:56px; font-size:14.5px; border-radius:12px; padding:6px 3px; }
+  #screenSettings #menuPerfQualitySeg button, #settingsCard #perfQualitySeg button {
+    min-height:56px; font-size:13.5px; }
+  #screenSettings .botLab, #settingsCard .botLab { font-size:15px; }
+  #screenSettings .botLab small, #settingsCard .botLab small { font-size:12px; }
+  #screenSettings .botNote, #settingsCard .botNote { font-size:13px; line-height:1.5; }
+  #settingsCard .setHead { margin:16px 0 2px; font-size:18px; }
+  #settingsCard h2 { font-size:27px; }
+  #settingsCard .sub { font-size:14.5px; }
+  #settingsCard .ghostBtn { min-height:56px; font-size:16px; }
+  #settingsCloseBtn { min-height:62px; font-size:19px; }
+  #settingsAllWrap { margin-top:12px; }
+  #menuSettingsBtn { min-height:72px; font-size:17px; line-height:1.35;
+    border-radius:16px; padding:14px 16px; text-align:left; }
+  #menuSettingsBtn small { display:block; margin-top:3px; font-size:13px;
+    font-weight:700; color:#c3cdf5; line-height:1.4; }
+  .settingsWhereNote { margin:14px 2px 4px; font-size:13.5px; font-weight:700;
+    color:#9fb2ff; line-height:1.55; }
+  .settingsWhereNote b { color:#fff; }
+  @media (max-width:640px){
+    #screenSettings .setRow input[type="range"], #settingsCard .setRow input[type="range"] {
+      width:138px; max-width:40vw; }
+    .setSection { font-size:19px; padding:9px 12px; }
   }
   /* v6.3 match history: menu-only, compact rows that wrap on portrait */
   #histDetails { margin-top:10px; }
@@ -1840,6 +1960,78 @@
   .dailyNote { margin:8px 0 0; font-size:12.5px; font-weight:700;
     color:#c3cdf5; line-height:1.45; }
   .dailyNote b { color:#fff; }
+
+  /* v9.2 Button Layout Editor (Han's idea): custom per-account touch
+     layout. Only buttons the player actually moved/resized get
+     .layCustom (fixed % centre + own scale); everything else keeps its
+     exact classic CSS spot, lefty mirror included. UI only. */
+  .layCustom { position:fixed !important; right:auto !important; bottom:auto !important;
+    margin:0 !important; z-index:12; transform-origin:center !important;
+    transform:translate(-50%,-50%) scale(var(--layScale,1)) !important; }
+  .layCustom.layGlobal { transform:translate(-50%,-50%)
+    scale(calc(var(--btnScale) * var(--layScale,1))) !important; }
+  .layCustom:active, .layCustom.held { transform:translate(-50%,-50%)
+    scale(calc(var(--layScale,1) * .93)) !important; }
+  .layCustom.layGlobal:active, .layCustom.layGlobal.held { transform:translate(-50%,-50%)
+    scale(calc(var(--btnScale) * var(--layScale,1) * .93)) !important; }
+  #joyLabel.layCustomLabel { position:fixed; transform:translateX(-50%); z-index:12; }
+  #layoutOpenBtn, #layoutOpenBtn2 { width:100%; min-height:72px; margin-top:12px;
+    padding:14px 16px; border-radius:16px; text-align:left; font-size:17px; line-height:1.35;
+    border:2px solid rgba(255,201,61,.75); background:rgba(255,201,61,.14); color:#fff;
+    font-weight:900; cursor:pointer; }
+  #layoutOpenBtn small, #layoutOpenBtn2 small { display:block; margin-top:3px;
+    font-size:13px; font-weight:700; color:#c3cdf5; line-height:1.4; }
+  #layoutOverlay { z-index:24; pointer-events:auto; background:rgba(4,6,20,.62); }
+  #layoutCard { width:min(880px,96vw); max-height:94dvh; overflow-y:auto;
+    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  #layoutCard h2 { margin:0 0 4px; font-size:26px; }
+  #layoutCard .sub { margin:0 0 10px; font-size:14px; line-height:1.5; color:#c3cdf5; font-weight:700; }
+  #layoutFrame { position:relative; margin:0 auto; border:3px solid rgba(255,255,255,.4);
+    border-radius:26px; overflow:hidden; touch-action:none;
+    background:linear-gradient(180deg,#1b2a5e 0%,#27407e 55%,#3a4a6b 78%,#2c3550 100%);
+    box-shadow:inset 0 0 0 6px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.5); }
+  #layoutFrame .layCross { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    color:rgba(255,255,255,.75); font-size:20px; font-weight:900; pointer-events:none; }
+  #layoutFrame .layNotch { position:absolute; left:50%; top:6px; transform:translateX(-50%);
+    width:110px; height:16px; border-radius:999px; background:rgba(0,0,0,.55); pointer-events:none; }
+  .layBtn { position:absolute; transform:translate(-50%,-50%); border-radius:50%;
+    border:3px solid rgba(255,255,255,.65); color:#fff; font-weight:900; padding:0;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    line-height:1.1; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
+    box-shadow:0 6px 16px rgba(0,0,0,.45); overflow:hidden; }
+  .layBtn:active { cursor:grabbing; }
+  .layBtn.pill { border-radius:999px; }
+  .layBtn.sel { outline:3px dashed #ffc53d; outline-offset:3px; z-index:5; }
+  .layBtn .layKnob { width:44%; height:44%; border-radius:50%; background:rgba(255,255,255,.9);
+    pointer-events:none; }
+  #layoutChips { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 4px; }
+  #layoutChips button { min-height:44px; padding:6px 12px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.09);
+    color:#fff; font-size:14px; font-weight:900; cursor:pointer; }
+  #layoutChips button[aria-pressed="true"] { background:#ffc53d; color:#231300; border-color:#ffc53d; }
+  #layoutSizeRow { display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap;
+    position:sticky; bottom:86px; z-index:6; padding:8px 10px; border-radius:14px;
+    background:rgba(11,16,42,.96); border:1px solid rgba(255,255,255,.16); }
+  #layoutSizeRow .laySelName { font-size:16px; font-weight:900; min-width:110px; }
+  #layoutSizeRow input[type="range"] { flex:1; min-width:140px; height:54px; }
+  #layoutMinusBtn, #layoutPlusBtn { width:56px; height:56px; flex:none; border-radius:14px;
+    border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.12);
+    color:#fff; font-size:26px; font-weight:900; cursor:pointer; }
+  #layoutSizeVal { font-size:16px; font-weight:900; min-width:54px; text-align:right;
+    font-variant-numeric:tabular-nums; }
+  #layoutBtnRow { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;
+    position:sticky; bottom:0; z-index:6; padding:10px 0 2px;
+    background:rgba(11,16,42,.96); }
+  #layoutBtnRow button { flex:1; min-width:150px; min-height:60px; border-radius:14px;
+    font-size:16px; font-weight:900; cursor:pointer; padding:10px 14px; }
+  #layoutSaveBtn { border:none; background:linear-gradient(180deg,#ffd97a,#ffc53d); color:#231300; }
+  #layoutResetBtn { border:1px solid rgba(255,138,92,.8); background:rgba(255,90,60,.16); color:#ffb09d; }
+  #layoutCloseBtn { border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.1); color:#fff; }
+  #layoutMsg { min-height:20px; margin:10px 0 0; font-size:14px; font-weight:800; color:#8be04e; }
+  @media (max-width:640px){
+    #layoutCard h2 { font-size:22px; }
+    #layoutSizeRow .laySelName { min-width:0; width:100%; }
+  }
 </style>
 </head>
 <body>
@@ -1848,7 +2040,7 @@
 <div id="hud" class="hidden">
   <div id="topbar">
     <div class="plate" id="statusPlate"><span class="dot">●</span> <span id="statusText">Solo</span><button id="copyCodeBtn" class="hidden" type="button">Copy code</button></div>
-    <div id="scoreboard" role="button" aria-label="Scores — tap for your match stats" title="Tap for your match stats (hold Tab on desktop)"></div>
+    <div id="scoreboard" aria-label="Scores" title="Hold Tab on desktop for your match stats"></div>
     <div class="plate" id="teamScore" aria-label="Team score"></div>
     <div class="plate" id="timerPlate"><div class="t" id="timerText">3:00</div><div class="g" id="goalText">FIRST TO 10 KO</div></div>
     <button id="settingsBtn" type="button" aria-label="Settings">⚙</button>
@@ -1960,10 +2152,79 @@
   <button id="photoExitBtn" type="button" title="Exit photo mode (P)">✕ Exit</button>
 </div>
 
-<div class="overlay" id="menuOverlay">
+<div class="overlay" id="gateOverlay">
+  <div class="card gateCard" role="dialog" aria-modal="true" aria-label="Account — log in to play">
+    <h1><span class="n">67</span> BLASTER ARENA</h1>
+    <p class="tag gateTag" id="gateSub">Log in to open the start menu, bestie.</p>
+    <button class="bigBtn gateContinue hidden" id="gateContinueBtn" type="button"><span id="gateContinueName">▶ Continue</span><small id="gateContinueSub"></small></button>
+      <div id="acctListWrap" class="hidden">
+        <label class="f">ACCOUNTS ON THIS DEVICE — TAP ONE, THEN ENTER ITS PIN</label>
+        <div id="acctList"></div>
+      </div>
+      <label class="f" for="acctUser">USERNAME</label>
+      <input id="acctUser" maxlength="12" autocomplete="username" placeholder="2–12 letters, numbers, space, _ or -" />
+      <label class="f" for="acctPin">PIN / PASSWORD</label>
+      <input id="acctPin" type="password" maxlength="12" autocomplete="current-password" placeholder="4–12 characters" />
+      <div class="acctBtnRow">
+        <button class="acctBtn primary" id="acctLoginBtn" type="button">Log in</button>
+        <button class="acctBtn" id="acctCreateBtn" type="button">Create account</button>
+      </div>
+      <p id="acctMsg" aria-live="polite"></p>
+    <p class="acctNote gateNote">Accounts live <b>only on this device / browser</b> — <b>no cloud sync</b>, no email. Your PIN is stored only as a <b>salted hash</b> and is never sent anywhere. The first account you create inherits a copy of any existing guest bests &amp; achievements (guest copy kept). Got an <b>export code</b> from another device? Log in or create an account first, then import it under <b>👤 ACCOUNT</b> on the main menu.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="menuOverlay">
   <div class="card">
     <h1><span class="n">67</span> BLASTER ARENA</h1>
-    <p class="tag">Real online multiplayer 3D gun game, fr — <b>three CS:GO-style tactical maps</b>: <b>67 Yards</b> (Long / Mid / Short), <b>Cargo Docks</b> (Crane Lane / Container Yard / Dockside) and new <b>Rooftop Rows</b> (Ridge Lane / Arcade + Clock House / Alley), <b>67 Yards, Cargo Docks and Rooftop Rows are all bigger with wider lanes</b> (v4.8, Han's idea — too many bots, not enough room!), and the <b>map still grows with the lobby</b>: <b>Compact</b> (≤4 fighters — the far outer-lane sections are shuttered shut, so fights find each other fast), <b>Standard</b> (5–6 fighters — the complete map), or <b>Expanded</b> (7+ fighters — north + south flank annexes open beyond the boundary walls, an extra covered route on each side). Pick your <b>MAP</b> below — host chooses for the room. Peek corners, hold angles, land the KOs — <b>first to 10 KOs</b> wins. Or flip on <b>Team Deathmatch</b>: Red vs Blue, first team to 10. Cartoon zap-zap only, nobody gets hurt for real.</p>
+    <p class="tag" id="menuTag">Real online multiplayer 3D gun game, fr — <b>three CS:GO-style tactical maps</b>: <b>67 Yards</b> (Long / Mid / Short), <b>Cargo Docks</b> (Crane Lane / Container Yard / Dockside) and new <b>Rooftop Rows</b> (Ridge Lane / Arcade + Clock House / Alley), <b>67 Yards, Cargo Docks and Rooftop Rows are all bigger with wider lanes</b> (v4.8, Han's idea — too many bots, not enough room!), and the <b>map still grows with the lobby</b>: <b>Compact</b> (≤4 fighters — the far outer-lane sections are shuttered shut, so fights find each other fast), <b>Standard</b> (5–6 fighters — the complete map), or <b>Expanded</b> (7+ fighters — north + south flank annexes open beyond the boundary walls, an extra covered route on each side). Pick your <b>MAP</b> on the PLAY screen — host chooses for the room. Peek corners, hold angles, land the KOs — <b>first to 10 KOs</b> wins. Or flip on <b>Team Deathmatch</b>: Red vs Blue, first team to 10. Cartoon zap-zap only, nobody gets hurt for real.</p>
+
+    <div id="menuHome">
+      <p class="homeTag">Real online multiplayer 3D gun game, fr — <b>first to 10 KOs wins</b> on three CS:GO-style tactical maps. Cartoon zap-zap only, nobody gets hurt for real.</p>
+      <p id="homeWho" aria-live="polite"></p>
+      <nav class="menuNav" aria-label="Main menu">
+        <button class="menuNavBtn" id="navPlayBtn" type="button"><span class="navName">▶ PLAY</span><span class="navSub">Quick play · create / join a room · map, mode &amp; bots</span></button>
+        <button class="menuNavBtn" id="navAccountBtn" type="button"><span class="navName">👤 ACCOUNT</span><span class="navSub">Profile · level &amp; XP · history · export / import · log out</span></button>
+        <button class="menuNavBtn" id="navSettingsBtn" type="button"><span class="navName">⚙ SETTINGS</span><span class="navSub">Game · Controls · Audio · Display — big, easy taps</span></button>
+        <button class="menuNavBtn" id="navHowBtn" type="button"><span class="navName">❓ HOW TO PLAY</span><span class="navSub">Controls · weapons · maps &amp; tips</span></button>
+      </nav>
+      <div class="menuSecondary">
+        <button id="navUpdatesBtn" type="button">📰 Update list</button>
+        <button id="navSitesBtn" type="button">🌐 Google Sites / download</button>
+      </div>
+      <p class="menuVersion">v9.2 — button layout editor (Han's idea)</p>
+    </div>
+    <section class="menuScreen hidden" id="screenPlay" aria-label="Play">
+      <div class="menuScreenHead"><button class="menuBackBtn" type="button" data-menu-back>← Back</button><h2>PLAY</h2></div>
+      <div id="playBody"></div>
+    </section>
+    <section class="menuScreen hidden" id="screenAccount" aria-label="Account">
+      <div class="menuScreenHead"><button class="menuBackBtn" type="button" data-menu-back>← Back</button><h2>ACCOUNT</h2></div>
+      <div id="accountBody"></div>
+    </section>
+    <section class="menuScreen hidden" id="screenSettings" aria-label="Settings">
+      <div class="menuScreenHead"><button class="menuBackBtn" type="button" data-menu-back>← Back</button><h2>SETTINGS</h2></div>
+      <div id="settingsBody">
+        <div id="settingsAllWrap"></div>
+        <h3 class="setSection">🎮 Game<small>Damage feedback while you fight.</small></h3>
+        <div id="setSecGame"></div>
+        <h3 class="setSection">🕹 Controls<small>Aim speed and phone layout.</small></h3>
+        <div id="setSecControls"><button id="layoutOpenBtn2" type="button">📱 BUTTON LAYOUT EDITOR<small>Drag your phone buttons anywhere and resize each one (v9.2). Saved for your account on this device.</small></button></div>
+        <h3 class="setSection">🔊 Audio<small>Volume and mute — same settings as in-match ⚙.</small></h3>
+        <div id="setSecAudio"></div>
+        <h3 class="setSection">🖥 Display<small>Field of view and graphics quality.</small></h3>
+        <div id="setSecDisplay"></div>
+        <p class="settingsWhereNote">Looking for something else? <b>Map, match mode and bots</b> live on the <b>▶ PLAY</b> screen, and <b>achievements</b> live under <b>👤 ACCOUNT</b> — no more duplicate copies in Settings, fr. Everything here saves on this device and applies instantly.</p>
+      </div>
+    </section>
+    <section class="menuScreen hidden" id="screenHow" aria-label="How to play">
+      <div class="menuScreenHead"><button class="menuBackBtn" type="button" data-menu-back>← Back</button><h2>HOW TO PLAY</h2></div>
+      <div id="howBody"></div>
+    </section>
+    <section class="menuScreen hidden" id="screenMore" aria-label="Update list and Google Sites">
+      <div class="menuScreenHead"><button class="menuBackBtn" type="button" data-menu-back>← Back</button><h2>MORE</h2></div>
+      <div id="moreBody"></div>
+    </section>
 
     <button class="bigBtn" id="quickPlayBtn" type="button">▶ QUICK PLAY — solo vs bots</button>
     <p id="quickChip" aria-live="polite"><span id="quickDot" aria-hidden="true"></span><span id="quickChipText">Last setup: your saved solo settings — tap Quick Play to jump straight in.</span></p>
@@ -1985,7 +2246,7 @@
     <div class="acctBox" id="acctBox">
       <div class="acctHead">
         <span class="acctAvatar" id="acctAvatar" aria-hidden="true">?</span>
-        <span class="acctWho"><b id="acctWhoName">Playing as Guest</b><small id="acctWhoSub">Guest play works as before — log in to earn XP (+10/KO, +25 finish, +50 win) and unlock player titles and weapon finishes.</small></span>
+        <span class="acctWho"><b id="acctWhoName">Not logged in</b><small id="acctWhoSub">Log in on the account screen to play and earn XP (+10/KO, +25 finish, +50 win) and unlock player titles and weapon finishes.</small></span>
         <button class="smallBtn acctToggle" id="acctToggleBtn" type="button" aria-expanded="false">👤 Account</button>
       </div>
       <label class="f">PROFILE THEME (v8.0)</label>
@@ -1995,7 +2256,7 @@
       <div id="trophyShelf" role="group" aria-label="Pinned achievement trophies"></div>
       <p id="trophyNote" aria-live="polite"></p>
       <div id="acctPanel" class="hidden">
-        <p class="acctNote">Accounts live <b>only on this device / browser</b> (localStorage) — <b>no cloud sync</b>, no email. Your PIN is stored only as a <b>salted hash</b> and is never sent over the network or to other players. You stay logged in on this device until you log out; switching accounts always asks for that account's PIN. In a match, other players see only your <b>username, profile icon, level badge and chosen title</b> (e.g. ★ Lv.3 · Sharpshooter, v7.0) — never your PIN; guests show a small <b>GUEST</b> tag in the player list and no title. Logged in, you earn <b>XP: +10 per KO, +25 for finishing a match, +50 bonus for winning</b> — guests earn no account XP. Each level needs <b>100 × your current level</b> XP (100, then 200, then 300…). Your <b>weapon finish</b> (v7.1, picked under <b>WEAPON FINISH</b> in the menu) is cosmetic, shows <b>only on your own first-person gun</b> (inspect included), and is <b>never sent to other players</b> — Classic/Crimson/Ocean are free for everyone, Gold/Neon/67 Purple unlock at account Lv.3/5/8.</p>
+        <p class="acctNote">Accounts live <b>only on this device / browser</b> (localStorage) — <b>no cloud sync</b>, no email. Your PIN is stored only as a <b>salted hash</b> and is never sent over the network or to other players. You stay logged in on this device until you log out — logging out returns you to the <b>account screen</b>, and switching accounts there always asks for that account's PIN. In a match, other players see only your <b>username, profile icon, level badge and chosen title</b> (e.g. ★ Lv.3 · Sharpshooter, v7.0) — never your PIN. Logged in, you earn <b>XP: +10 per KO, +25 for finishing a match, +50 bonus for winning</b>. Each level needs <b>100 × your current level</b> XP (100, then 200, then 300…). Your <b>weapon finish</b> (v7.1, picked under <b>WEAPON FINISH</b> on the PLAY screen) is cosmetic, shows <b>only on your own first-person gun</b> (inspect included), and is <b>never sent to other players</b> — Classic/Crimson/Ocean are free for everyone, Gold/Neon/67 Purple unlock at account Lv.3/5/8.</p>
         <div id="acctProfile" class="hidden">
           <div class="statsGrid" id="acctStats"></div>
           <div class="acctXpBar" aria-hidden="true"><div class="acctXpFill" id="acctXpFill"></div></div>
@@ -2006,7 +2267,7 @@
           <div id="acctTitles" role="group" aria-label="Player title"></div>
           <p id="acctTitleNote"></p>
           <div class="acctBtnRow">
-            <button class="acctBtn" id="acctLogoutBtn" type="button">Log out (play as guest)</button>
+            <button class="acctBtn" id="acctLogoutBtn" type="button">Log out (back to account screen)</button>
             <button class="acctBtn danger" id="acctDeleteBtn" type="button">Delete this account</button>
           </div>
         </div>
@@ -2021,7 +2282,7 @@
             <label class="f" for="acctExportCode">YOUR EXPORT CODE — COPY IT SOMEWHERE SAFE</label>
             <textarea class="acctCodeField" id="acctExportCode" readonly rows="3" placeholder="Tap “Generate my export code” and it appears here." aria-label="Your account export code"></textarea>
           </div>
-          <p class="acctNote" id="acctExportHint">Log in above to generate an export code for that account. Importing below works without logging in — handy on a brand-new device.</p>
+          <p class="acctNote" id="acctExportHint">Log in above to generate an export code for that account. On a brand-new device, create an account on the account screen first, then import here.</p>
           <label class="f" for="acctImportCode">IMPORT CODE</label>
           <textarea class="acctCodeField" id="acctImportCode" rows="3" placeholder="Paste a B67A1.… export code here" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Paste an account export code to import"></textarea>
           <label class="f" for="acctImportPin">NEW PIN FOR THE IMPORTED ACCOUNT (THIS DEVICE)</label>
@@ -2038,19 +2299,7 @@
           </div>
           <p id="acctTransferMsg" aria-live="polite"></p>
         </div>
-        <div id="acctListWrap" class="hidden">
-          <label class="f">ACCOUNTS ON THIS DEVICE — TAP ONE, THEN ENTER ITS PIN</label>
-          <div id="acctList"></div>
-        </div>
-        <label class="f" for="acctUser">USERNAME</label>
-        <input id="acctUser" maxlength="12" autocomplete="username" placeholder="2–12 letters, numbers, space, _ or -" />
-        <label class="f" for="acctPin">PIN / PASSWORD</label>
-        <input id="acctPin" type="password" maxlength="12" autocomplete="current-password" placeholder="4–12 characters" />
-        <div class="acctBtnRow">
-          <button class="acctBtn primary" id="acctLoginBtn" type="button">Log in</button>
-          <button class="acctBtn" id="acctCreateBtn" type="button">Create account</button>
-        </div>
-        <p id="acctMsg" aria-live="polite"></p>
+        <p class="acctNote">To <b>switch accounts</b>, log out above — you land back on the account screen, where logging in as someone else asks for that account's PIN.</p>
       </div>
       <details id="histDetails">
         <summary>🕘 RECENT MATCHES<span id="histScope"></span> — <span id="histCount">0/10</span></summary>
@@ -2100,7 +2349,7 @@
       </div>
       <p class="botNote" id="todNote"></p>
     </div>
-    <button class="ghostBtn" id="menuSettingsBtn" type="button">⚙ Settings — sound, sensitivity, field of view, damage numbers, left-handed touch, lighting, accessibility &amp; performance</button>
+    <button class="ghostBtn" id="menuSettingsBtn" type="button">⚙ ALL SETTINGS<small>Touch buttons, crosshair, accessibility, radar &amp; compass, lighting, battery saver &amp; more — the same panel as the in-match ⚙ button, organised into Game / Controls / Audio / Display.</small></button>
     <label class="f">SOUND (v8.3)</label>
     <div class="soundBox" aria-label="Sound settings">
       <div class="setRow">
@@ -2162,10 +2411,22 @@
         <div class="setLab"><b>Left-handed touch</b><small>Off = classic phone layout (move joystick left, FIRE cluster right). On = mirrored: joystick + DASH on the right, FIRE / AIM / RELOAD / WEAPON / GRENADE / SPRAY / PING / EMOTE on the left — drag the right side to move, drag the left side to aim, hold FIRE, all at the same time. Same button sizes, clear of the centre and safe areas.</small></div>
         <input type="checkbox" id="menuLefty" aria-label="Left-handed touch" />
       </div>
-      <p class="botNote">Phone UI only — desktop mouse/keyboard is unchanged, and speeds, damage and bots are untouched. Saved on this device for guest and account play alike — never sent to other players. Same toggle lives under ⚙ Settings → Touch, before and during a match.</p>
+      <p class="botNote">Phone UI only — desktop mouse/keyboard is unchanged, and speeds, damage and bots are untouched. Saved on this device for guest and account play alike — never sent to other players. Same toggle lives under ⚙ Settings → Controls, before and during a match.</p>
+    </div>
+    <label class="f">GRAPHICS QUALITY (v8.8)</label>
+    <div class="gfxBox" aria-label="Graphics quality settings">
+      <div class="botRow">
+        <span class="botLab">QUALITY<small>Your screen only</small></span>
+        <div class="seg" id="menuPerfQualitySeg" role="group" aria-label="Graphics quality"></div>
+      </div>
+      <p class="botNote" id="menuPerfNote"></p>
+      <div class="gfxBtnRow">
+        <button class="smallBtn" id="menuPerfResetBtn" type="button">↺ Reset Graphics (Auto)</button>
+      </div>
+      <p class="botNote"><b>Auto (default)</b> renders exactly as before and steps quality up or down with your FPS. <b>High</b> is sharpest with full shadows, <b>Balanced</b> is the middle ground, and <b>Performance</b> trades visual sharpness and shadows for a smoother phone frame rate. Applies live, no reload. Saved on this device for guest and account play alike — never sent to other players. Same selector lives under ⚙ Settings → Display, before and during a match. Rendering only: damage, movement, weapons and bots are untouched.</p>
     </div>
     <button class="ghostBtn" id="menuWeaponsBtn" type="button">🔫 Weapons — damage, fire rate &amp; tips</button>
-    <p id="menuStatus" aria-live="polite">One player creates a room and shares the 6-letter code. Friends join from anywhere — guest play needs no account; local accounts (👤 Account) are optional and stay on this device.</p>
+    <p id="menuStatus" aria-live="polite">One player creates a room and shares the 6-letter code. Friends join from anywhere — everyone logs in with a device-local account first (👤 ACCOUNT on the main menu for your profile, XP and export/import).</p>
     <p id="menuBests"></p>
 
     <details id="achDetails">
@@ -2177,54 +2438,55 @@
       </div>
     </details>
 
-    <details>
+    <details id="howDetails">
       <summary>How to play</summary>
       <div class="body">
         <ul>
-          <li><b>Local accounts, profile, XP, match history &amp; export/import (v6.0–v6.5, Han's idea):</b> tap <b>👤 Account</b> in the menu to create an account with a username + PIN, log in/out, or switch between accounts on the same device (switching asks for that account's PIN). Your profile card shows your icon, colour, <b>level/XP</b>, lifetime <b>KOs / deaths / wins / matches</b> and achievements — each account keeps its own name, colour, personal bests and achievements, and your existing guest bests/achievements are copied into the first account you create (the guest copy is kept too, nothing is wiped). <b>Guest play still works exactly as before.</b> Accounts live <b>only on this device/browser</b> — no cloud sync, and your PIN is stored only as a salted hash, never sent anywhere. In multiplayer (v6.1) your <b>username, profile icon and Lv. badge</b> show in the player list, scoreboard, in-world nameplate and chat — guests get a small <b>GUEST</b> tag in the player list, and the level is <b>self-reported from this device</b>. <b>XP &amp; levels (v6.2):</b> while logged in you earn <b>+10 XP per KO</b> (saved instantly, even if you close mid-match), <b>+25 XP for finishing a match</b> and a <b>+50 XP win bonus</b>. Level 2 takes 100 XP, and each next level needs <b>100 × your current level</b> more XP (200, 300, 400…); your profile card shows your level, total XP and progress to the next level, a <b>LEVEL UP</b> toast pops at the screen edge when you level, and your multiplayer Lv. badge updates straight away. <b>Guests earn no account XP</b> — guest play is otherwise unchanged. XP/levels are <b>device-local only, no cloud sync</b>. <b>Recent matches (v6.3, upgraded v7.6):</b> tap <b>🕘 RECENT MATCHES</b> under the account box in the menu to see your <b>last 10 finished matches</b> (newest first) — date/time, map + size tier (Compact/Standard/Expanded), mode (Free-for-All / Team Deathmatch), win/loss/draw, your KOs/deaths, best streak, XP earned (0 for guest) and who played. History is <b>per profile on this device</b> — your account's list while logged in, the guest list otherwise — with a two-tap <b>Clear history</b> button that wipes only the list you're looking at. It is never sent anywhere and your PIN is never involved. <b>Export / import code (v6.5):</b> logged in, generate a copyable <b>B67A1.… code</b> in the account panel (username, colour/icon, total XP, lifetime KOs/deaths/wins/matches, achievements — <b>never your PIN, hash or salt</b>) and paste it into <b>Import</b> on another device, where you set a <b>fresh PIN</b> and it becomes a new local account there. It's a manual backup/transfer, not cloud sync — <b>anyone with the code can import that progress</b> (treat it like a save file), importing doesn't prove identity, and if the username already exists on that device you import as a renamed copy or cancel — nothing is ever overwritten or merged.</li>
-          <li><b>Daily challenges (v6.8):</b> the <b>🎯 Daily challenges</b> panel in the menu shows <b>3 challenges picked for today</b> (they rotate every day and reset at your local midnight) — things like KOs, headshot KOs, frag KOs, a killstreak, finishing or winning matches. Progress bars fill as you play. Finish <b>all 3</b> while logged in for a one-time <b>+75 XP daily bonus</b> (once per day per account, on top of the usual +10/+25/+50 XP). Guests can track progress too, but earn no XP — log in to claim the bonus. Progress is saved on this device only, separately for guest and each account.</li>
-          <li><b>Player titles (v7.0):</b> logged-in accounts unlock titles by level — <b>Lv.1 Rookie · Lv.2 Blaster · Lv.3 Sharpshooter · Lv.5 Arena Pro · Lv.8 67 Legend</b>. Pick any unlocked title in <b>👤 Account → PLAYER TITLE</b> (locked ones show the level needed); your pick saves <b>per account on this device</b> and shows on your <b>profile card, the player list (small under your name), the scoreboard, final scores and your in-world nameplate</b> (small under your name; the compact phone-portrait scoreboard keeps just the Lv. badge). <b>Guests show no title</b> — log in to earn XP and unlock them. A <b>LEVEL UP</b> toast names a newly unlocked title. Titles are cosmetic only and <b>self-reported</b> like your level; only the title choice is shared in multiplayer, never your PIN. Export codes are unchanged, so re-pick your title after importing (it defaults to your highest unlocked).</li>
-          <li><b>Weapon finishes (v7.1):</b> pick a finish colour for <b>your own first-person gun</b> under <b>WEAPON FINISH</b> in the menu — <b>Classic · Crimson · Ocean</b> are free for everyone (guests too), <b>Gold (Lv.3) · Neon (Lv.5) · 67 Purple (Lv.8)</b> unlock with your account level (locked ones show the level needed; guests get a log-in hint). Your pick saves <b>per account on this device</b> (guests save separately on-device), applies to all three weapons, and shows when you <b>inspect (I / long-press WEAPON)</b>. Cosmetic only — damage, fire rate and accuracy are untouched, and it's <b>your view only</b>: other players still see the standard gun, so there's no protocol change and older versions play as before. Export codes are unchanged, so re-pick your finish after importing (it defaults to Classic).</li>
+          <li><b>Local accounts, profile, XP, match history &amp; export/import (v6.0–v6.5, Han's idea):</b> the game opens on a big <b>account screen</b> (v8.9, Han's idea) — create an account with a username + PIN, log in, tap <b>Continue as &lt;name&gt;</b> if you're already logged in on this device, or switch between accounts on the same device (switching asks for that account's PIN); <b>the start menu only shows after you log in</b>, and logging out (👤 ACCOUNT on the main menu) lands back on the account screen. Your profile card shows your icon, colour, <b>level/XP</b>, lifetime <b>KOs / deaths / wins / matches</b> and achievements — each account keeps its own name, colour, personal bests and achievements, and your existing guest bests/achievements are copied into the first account you create (the guest copy is kept too, nothing is wiped). <b>There's no guest-first entry anymore (v8.9)</b> — everyone plays on a device-local account, and the first account created still inherits a copy of any old guest bests/achievements. Accounts live <b>only on this device/browser</b> — no cloud sync, and your PIN is stored only as a salted hash, never sent anywhere. In multiplayer (v6.1) your <b>username, profile icon and Lv. badge</b> show in the player list, scoreboard, in-world nameplate and chat — guests get a small <b>GUEST</b> tag in the player list, and the level is <b>self-reported from this device</b>. <b>XP &amp; levels (v6.2):</b> while logged in you earn <b>+10 XP per KO</b> (saved instantly, even if you close mid-match), <b>+25 XP for finishing a match</b> and a <b>+50 XP win bonus</b>. Level 2 takes 100 XP, and each next level needs <b>100 × your current level</b> more XP (200, 300, 400…); your profile card shows your level, total XP and progress to the next level, a <b>LEVEL UP</b> toast pops at the screen edge when you level, and your multiplayer Lv. badge updates straight away. XP always lands on the account you're logged in as. XP/levels are <b>device-local only, no cloud sync</b>. <b>Recent matches (v6.3, upgraded v7.6):</b> tap <b>🕘 RECENT MATCHES</b> under the account box on the ACCOUNT screen to see your <b>last 10 finished matches</b> (newest first) — date/time, map + size tier (Compact/Standard/Expanded), mode (Free-for-All / Team Deathmatch), win/loss/draw, your KOs/deaths, best streak, XP earned (0 for guest) and who played. History is <b>per profile on this device</b> — your account's list while logged in, the guest list otherwise — with a two-tap <b>Clear history</b> button that wipes only the list you're looking at. It is never sent anywhere and your PIN is never involved. <b>Export / import code (v6.5):</b> logged in, generate a copyable <b>B67A1.… code</b> in the account panel (username, colour/icon, total XP, lifetime KOs/deaths/wins/matches, achievements — <b>never your PIN, hash or salt</b>) and paste it into <b>Import</b> on another device, where you set a <b>fresh PIN</b> and it becomes a new local account there. It's a manual backup/transfer, not cloud sync — <b>anyone with the code can import that progress</b> (treat it like a save file), importing doesn't prove identity, and if the username already exists on that device you import as a renamed copy or cancel — nothing is ever overwritten or merged.</li>
+          <li><b>Daily challenges (v6.8):</b> the <b>🎯 Daily challenges</b> panel on the PLAY screen shows <b>3 challenges picked for today</b> (they rotate every day and reset at your local midnight) — things like KOs, headshot KOs, frag KOs, a killstreak, finishing or winning matches. Progress bars fill as you play. Finish <b>all 3</b> while logged in for a one-time <b>+75 XP daily bonus</b> (once per day per account, on top of the usual +10/+25/+50 XP). Progress tracks on your logged-in account. Progress is saved on this device only, separately for guest and each account.</li>
+          <li><b>Player titles (v7.0):</b> logged-in accounts unlock titles by level — <b>Lv.1 Rookie · Lv.2 Blaster · Lv.3 Sharpshooter · Lv.5 Arena Pro · Lv.8 67 Legend</b>. Pick any unlocked title in <b>👤 Account → PLAYER TITLE</b> (locked ones show the level needed); your pick saves <b>per account on this device</b> and shows on your <b>profile card, the player list (small under your name), the scoreboard, final scores and your in-world nameplate</b> (small under your name; the compact phone-portrait scoreboard keeps just the Lv. badge). Titles unlock as your account levels up. A <b>LEVEL UP</b> toast names a newly unlocked title. Titles are cosmetic only and <b>self-reported</b> like your level; only the title choice is shared in multiplayer, never your PIN. Export codes are unchanged, so re-pick your title after importing (it defaults to your highest unlocked).</li>
+          <li><b>Weapon finishes (v7.1):</b> pick a finish colour for <b>your own first-person gun</b> under <b>WEAPON FINISH</b> on the PLAY screen — <b>Classic · Crimson · Ocean</b> are free for everyone (guests too), <b>Gold (Lv.3) · Neon (Lv.5) · 67 Purple (Lv.8)</b> unlock with your account level (locked ones show the level needed; guests get a log-in hint). Your pick saves <b>per account on this device</b> (guests save separately on-device), applies to all three weapons, and shows when you <b>inspect (I / long-press WEAPON)</b>. Cosmetic only — damage, fire rate and accuracy are untouched, and it's <b>your view only</b>: other players still see the standard gun, so there's no protocol change and older versions play as before. Export codes are unchanged, so re-pick your finish after importing (it defaults to Classic).</li>
           <li><b>Spray tags (v7.2):</b> face a wall (or the floor) up close and press <b>T</b> on desktop, or tap the <b>SPRAY</b> edge button on phone, to slap your personal tag on it — a bold badge in <b>your colour</b> with your <b>username initial</b>, your <b>profile icon</b> if you're logged in, and a little <b>67</b> banner, fr. <b>One tag per player</b> (spraying again moves it), it <b>fades away after about 60 seconds</b>, and there's a <b>3-second cooldown</b> shown on the SPRAY button / SPRAY chip by your ammo. Pure cosmetic — no damage, no blocking, bots don't spray. Heads-up: <b>T used to open typed chat; chat is Enter now</b> (V/Q quick chat unchanged).</li>
           <li><b>Photo Mode (v7.3):</b> press <b>P</b> on desktop, or tap the <b>📷</b> edge button beside Chat/Quick on phone, to hide the HUD, crosshair and banners for a clean shot. A small bottom bar lets you <b>📸 Capture</b> a PNG of the 3D view (desktop: <b>C</b> while mouse-locked), toggle a subtle <b>▦ rule-of-thirds grid</b> (compose-only — it never appears in the PNG), toggle your <b>🔫 gun</b> in or out of frame, and <b>✕ Exit</b> (or P again) to get the HUD back instantly. The file is named with the version + map (like <b>67-blaster-v7.6-cargo-docks-….png</b>) and contains only the 3D view — no HUD, chat, username or account/PIN data. <b>The match does not pause:</b> you can still move, aim, fire — and still be shot — so frame fast, bestie. Pure cosmetic, local only.</li>
-          <li><b>Quick Play &amp; Last Setup (v7.4):</b> the big <b>▶ QUICK PLAY</b> button at the top of the menu starts a <b>solo match in one tap</b> with your last setup — the chip under it spells it out (map · size · mode · fighters/bots · starting weapon · finish · time of day · HUD, plus your title when logged in) and <b>updates live whenever you change those settings</b> below or under ⚙. Starting <b>any</b> solo match (Quick Play or Play solo) remembers that setup <b>on this device</b>, so it survives a reload; first time ever, it uses the current defaults. Your <b>last-held weapon in solo</b> becomes your starting weapon next solo match (you still carry all three — switch with 1/2/3 or WEAPON; respawns still start on Rifle). Colour, finish, title and HUD/lighting settings keep coming from your existing saved profile/settings, guest or logged in — Quick Play stores <b>no PIN/password</b> and sends nothing over the network. Bot count and difficulty are exactly what you picked — never easier, fr.</li>
+          <li><b>Quick Play &amp; Last Setup (v7.4):</b> the big <b>▶ QUICK PLAY</b> button at the top of the PLAY screen starts a <b>solo match in one tap</b> with your last setup — the chip under it spells it out (map · size · mode · fighters/bots · starting weapon · finish · time of day · HUD, plus your title when logged in) and <b>updates live whenever you change those settings</b> below or under ⚙. Starting <b>any</b> solo match (Quick Play or Play solo) remembers that setup <b>on this device</b>, so it survives a reload; first time ever, it uses the current defaults. Your <b>last-held weapon in solo</b> becomes your starting weapon next solo match (you still carry all three — switch with 1/2/3 or WEAPON; respawns still start on Rifle). Colour, finish, title and HUD/lighting settings keep coming from your existing saved profile/settings, guest or logged in — Quick Play stores <b>no PIN/password</b> and sends nothing over the network. Bot count and difficulty are exactly what you picked — never easier, fr.</li>
           <li><b>Minimap pings (v7.5):</b> press <b>X</b> on desktop, or tap the <b>PING</b> edge button on phone (below SPRAY in the right-hand cluster in landscape, stacked above SPRAY in portrait, mirrored in left-handed layout), to <b>ping the spot your crosshair is aiming at</b> — not your own feet, the place you're looking at, fr. Everyone in the match sees a <b>pulsing marker with your name</b> on the minimap plus a <b>vertical beacon, ground ring and name label</b> in the 3D world, all in <b>your colour</b>, fading after about <b>4 seconds</b>. <b>One active ping per player</b> (pinging again moves it) with a <b>3-second cooldown</b> counted down on the PING button / PING chip by your ammo. Aiming at the sky or a far wall still drops the ping down your aim line inside the map. Bots don't ping, and it deals no damage — pure callout, bestie: "enemy there", "push here", "67 this way".</li>
-          <li><b>Left-handed touch (v8.7):</b> the <b>LEFT-HANDED TOUCH</b> toggle in the menu (and under <b>⚙ Settings → Touch</b>, before and during a match — it is the <b>same saved setting</b> as the old left-handed layout, so your existing choice carries over) mirrors the phone controls. <b>Off (default)</b> is the classic layout exactly as before. <b>On:</b> the <b>move joystick and DASH</b> (this game has no jump — DASH is the dodge) sit on the <b>right</b>, while <b>FIRE, AIM, RELOAD, WEAPON, GRENADE, SPRAY, PING and EMOTE</b> move to the <b>left</b> edge, and the drag zones swap too — <b>drag the right side to move, drag the left side to aim</b>, hold FIRE, all at the same time. Chat, radar and the player list mirror over as well. Same button sizes and targets, clear of the centre crosshair, safe areas and device bars in portrait and landscape. It <b>saves on this device</b> for guest and account play alike and is never sent to other players; desktop mouse/keyboard is unchanged.</li>
-          <li><b>Field of View (v8.6):</b> the <b>FIELD OF VIEW</b> slider in the menu (and under <b>⚙ Settings → View</b>, before and during a match) widens or narrows how much you see, from <b>60° to 110°</b>, with the current degrees shown beside it and a <b>↺ Reset FOV</b> button back to the classic <b>74°</b>. It applies <b>live</b> to the menu preview and in-match (aim-down-sights zoom scales from your chosen view), and <b>saves on this device</b> for guest and account play alike — never sent to other players. The default matches the old view exactly (portrait phones keep their extra +8° wider framing, the menu preview keeps its tighter framing, and the slider shifts all of them together), so nothing looks different until you move it.</li>
+          <li><b>Graphics quality (v8.8):</b> pick <b>GRAPHICS QUALITY — Auto / High / Balanced / Performance</b> on the SETTINGS screen (and under <b>⚙ Settings → Display</b>, before and during a match — it is the <b>same saved setting</b> as the old Quality picker, so your existing choice carries over: Medium is now called Balanced and Low is now called Performance, with the exact same rendering). <b>Auto (default)</b> behaves exactly as before, watching your FPS and stepping resolution, shadows, fog distance and effect counts down or up. <b>High</b> caps pixel ratio at 2 with 1024 shadows, <b>Balanced</b> at 1.5 with 512 shadows, and <b>Performance</b> at 1 with shadows off — it trades visual sharpness and shadows for a smoother phone frame rate. It applies <b>live</b>, <b>saves on this device</b> for guest and account play alike, and is never sent to other players; <b>↺ Reset Graphics (Auto)</b> in the menu (or Reset to defaults in ⚙ Settings) puts it back to Auto. Battery Saver still overrides it with Performance + a 30 FPS cap until you switch Battery Saver off.</li>
+          <li><b>Left-handed touch (v8.7):</b> the <b>LEFT-HANDED TOUCH</b> toggle on the SETTINGS screen (and under <b>⚙ Settings → Controls</b>, before and during a match — it is the <b>same saved setting</b> as the old left-handed layout, so your existing choice carries over) mirrors the phone controls. <b>Off (default)</b> is the classic layout exactly as before. <b>On:</b> the <b>move joystick and DASH</b> (this game has no jump — DASH is the dodge) sit on the <b>right</b>, while <b>FIRE, AIM, RELOAD, WEAPON, GRENADE, SPRAY, PING and EMOTE</b> move to the <b>left</b> edge, and the drag zones swap too — <b>drag the right side to move, drag the left side to aim</b>, hold FIRE, all at the same time. Chat, radar and the player list mirror over as well. Same button sizes and targets, clear of the centre crosshair, safe areas and device bars in portrait and landscape. It <b>saves on this device</b> for guest and account play alike and is never sent to other players; desktop mouse/keyboard is unchanged.</li>
+          <li><b>Field of View (v8.6):</b> the <b>FIELD OF VIEW</b> slider on the SETTINGS screen (and under <b>⚙ Settings → Display</b>, before and during a match) widens or narrows how much you see, from <b>60° to 110°</b>, with the current degrees shown beside it and a <b>↺ Reset FOV</b> button back to the classic <b>74°</b>. It applies <b>live</b> to the menu preview and in-match (aim-down-sights zoom scales from your chosen view), and <b>saves on this device</b> for guest and account play alike — never sent to other players. The default matches the old view exactly (portrait phones keep their extra +8° wider framing, the menu preview keeps its tighter framing, and the slider shifts all of them together), so nothing looks different until you move it.</li>
           <li><b>Damage numbers (v8.5):</b> when your shots land, a small <b>floating number</b> pops at the hit point showing the damage you dealt — <b>orange with a ✖ marker for headshots</b>, red on a KO — then rises and fades in about <b>0.7 seconds</b>. Rapid fire never floods the screen (at most <b>12 numbers at once</b>, pooled and reused), and they stay clear of your crosshair and touch buttons. Toggle <b>Damage Numbers</b> in the menu or under <b>⚙ Settings</b> (same saved setting, on by default, saved on this device for guest and account alike); off still shows the hitmarker plus HEADSHOT / KO / SHIELDED. Purely cosmetic feedback on your screen only — damage values and hit registration are unchanged.</li>
-          <li><b>Sensitivity settings (v8.4):</b> <b>SENSITIVITY</b> controls right in the menu (and under <b>⚙ Settings</b>, before and during a match) — <b>Mouse sensitivity</b> slider for desktop pointer-lock + drag-look, <b>Touch / look sensitivity</b> slider for phone drag-aim (the same look-speed setting as before, now with a wider <b>x0.30–x2.50</b> range), and a <b>↺ Reset Sensitivity</b> button that puts both back to <b>x1.00</b>. Each slider shows its <b>x value</b>, changes apply instantly to aiming/looking only, and everything <b>saves on this device</b> for guest and account play alike — never sent to other players. Defaults match the old aim speed exactly, so nothing feels different until you move a slider.</li>
-          <li><b>Sound settings (v8.3):</b> <b>SOUND</b> controls right in the menu (and under <b>⚙ Settings</b>, before and during a match) — <b>Master volume</b> slider, <b>SFX volume</b> slider (gunfire, hits, footsteps, UI clicks, level-up/win jingles), a <b>Mute</b> toggle (<b>M</b> on desktop still works) and a <b>🔔 Test Sound</b> button that plays the UI click at your current settings. Percentages show beside each slider, changes apply instantly, and everything <b>saves on this device</b> for guest and account play alike — never sent to other players.</li>
+          <li><b>Sensitivity settings (v8.4):</b> <b>SENSITIVITY</b> controls on the SETTINGS screen (and under <b>⚙ Settings</b>, before and during a match) — <b>Mouse sensitivity</b> slider for desktop pointer-lock + drag-look, <b>Touch / look sensitivity</b> slider for phone drag-aim (the same look-speed setting as before, now with a wider <b>x0.30–x2.50</b> range), and a <b>↺ Reset Sensitivity</b> button that puts both back to <b>x1.00</b>. Each slider shows its <b>x value</b>, changes apply instantly to aiming/looking only, and everything <b>saves on this device</b> for guest and account play alike — never sent to other players. Defaults match the old aim speed exactly, so nothing feels different until you move a slider.</li>
+          <li><b>Sound settings (v8.3):</b> <b>SOUND</b> controls on the SETTINGS screen (and under <b>⚙ Settings</b>, before and during a match) — <b>Master volume</b> slider, <b>SFX volume</b> slider (gunfire, hits, footsteps, UI clicks, level-up/win jingles), a <b>Mute</b> toggle (<b>M</b> on desktop still works) and a <b>🔔 Test Sound</b> button that plays the UI click at your current settings. Percentages show beside each slider, changes apply instantly, and everything <b>saves on this device</b> for guest and account play alike — never sent to other players.</li>
           <li><b>Emote Wheel (v8.2):</b> press <b>E</b> on desktop, or tap the <b>EMOTE</b> edge button on phone (third row of the SPRAY/PING cluster in landscape, stacked above PING in portrait, mirrored in left-handed layout), then pick one of six — <b>👋 Wave · 🏆 GG · 😂 Laugh · ❤️ Heart · 👍 Thumbs Up · 🔥 67</b> (desktop: click or press <b>1–6</b>; <b>E / Esc</b> closes). A little <b>speech bubble with your emoji pops over your fighter's head</b> for about <b>2.5 seconds</b> so everyone in the match sees it — your own copy echoes at the screen edge, since you're in first-person. <b>3-second cooldown</b> counted down on the EMOTE button / EMOTE chip by your ammo, so no bubble spam, fr. Guests and logged-in players can both emote, <b>bots don't emote</b>, and it's pure friendly cosmetic — no damage, no blocking, nothing changes gameplay. (Heads-up: <b>G is still your frag grenade</b> — emotes live on E.)</li>
           <li><b>Quick Chat Pack (v6.9):</b> six callouts on speed-dial — <b>1 GG! · 2 Nice shot! · 3 Push A! · 4 Push B! · 5 Need backup! · 6 67!</b> Desktop: press <b>V</b> (or <b>Q</b>) to open the small edge panel, then a <b>number key 1–6</b> or click to send; <b>V / Q / Esc</b> closes it. Phone: tap the <b>📣 Quick</b> edge button (top corner, clear of your crosshair and move/aim/FIRE thumbs) and tap a big phrase button — it sends and closes. Push / backup callouts carry your current callout, like “Push A! (Long)”. Quick chat rides the <b>normal chat channel</b> with your username + Lv. badge, so everyone (older versions included) just sees it as chat text. Anti-spam: <b>one quick chat per 2 seconds</b> — reopen too fast and the panel shows the cooldown counting down. Typed chat is unchanged, and the extra chips (Mid!, Thanks!, LOL…) still live in the 💬 Chat panel.</li>
           <li><b>Desktop (first-person, CS:GO style):</b> click the game to lock your mouse, <b>mouse to look/aim, click or hold to shoot</b>, WASD to move. <b>1 / 2 / 3 or mouse wheel</b> switches weapon, <b>hold right mouse</b> to aim down sights (big zoom on the Marksman), R reloads, Shift dashes, <b>G throws your frag grenade</b>, <b>T sprays your tag</b> on the wall/floor in front of you (v7.2), <b>X pings where you're aiming</b> on the minimap + a world beacon (v7.5), <b>E opens the emote wheel</b> (1–6 or click, v8.2), <b>I inspects your weapon</b>, <b>P photo mode</b> (C captures a PNG, v7.3), Esc releases the mouse. If mouse-lock is blocked (some embeds), drag to look instead.</li>
           <li><b>Mobile (first-person):</b> <b>touch and drag anywhere on the left side to move</b> (the joystick pops up under your thumb), <b>drag the right side of the screen to look/aim</b>, hold the big FIRE button to shoot — all at the same time (all mirrored with <b>LEFT-HANDED TOUCH</b> on, v8.7). Tap <b>RELOAD</b> (under FIRE) to reload, <b>WEAPON</b> (bottom-right) cycles your loadout on tap — <b>long-press it to inspect your weapon</b>, <b>AIM</b> (beside RELOAD) toggles aim-down-sights zoom, <b>GRENADE</b> (under AIM) tosses your frag, <b>SPRAY</b> (edge button in the right-hand cluster, above FIRE in portrait) tags the wall/floor in front of you (v7.2), <b>PING</b> (same cluster, below SPRAY in landscape / above it in portrait) pings where you're aiming (v7.5), <b>EMOTE</b> (same cluster, above SPRAY in landscape / above PING in portrait) opens the emote wheel (v8.2), <b>📷</b> (top edge beside Chat) opens photo mode (v7.3), DASH dodges (that's Shift on desktop; there's no jump or sprint in this game). <b>Touch settings (v3.3)</b> — sensitivity, button size/opacity, left-handed layout (also right in the menu since v8.7), vibration, aim assist — live under the ⚙ button, before and during a match.</li>
-          <li><b>Weapons (v3.6, guide v6.6):</b> tap <b>🔫 Weapons</b> in the menu for live stat cards for every gun + your frag. Everyone carries three — <b>1 Rifle</b> (balanced auto, 12-round mag, wins mid-range), <b>2 SMG</b> (very fast fire, 24-round mag, melts up close, weak at range, quick reload, slightly faster move speed), <b>3 Marksman</b> (slow precision rifle, 4 rounds, headshot = KO, huge ADS zoom, punished hard for misses). Switching takes a beat and cancels a reload; each weapon keeps its own remaining magazine. The crosshair shows your real spread — it blooms while you spray or run, tightens when you aim down sights, and settles when you pause. Headshots hit almost double and damage falls off with range (fastest on the SMG). The Marksman moves a touch slower; the SMG a touch faster. Reload with R / RELOAD; an empty trigger auto-reloads. Reserve ammo is endless — magazines are the limit.</li>
+          <li><b>Weapons (v3.6, guide v6.6):</b> tap <b>🔫 Weapons</b> at the top of this HOW TO PLAY screen for live stat cards for every gun + your frag. Everyone carries three — <b>1 Rifle</b> (balanced auto, 12-round mag, wins mid-range), <b>2 SMG</b> (very fast fire, 24-round mag, melts up close, weak at range, quick reload, slightly faster move speed), <b>3 Marksman</b> (slow precision rifle, 4 rounds, headshot = KO, huge ADS zoom, punished hard for misses). Switching takes a beat and cancels a reload; each weapon keeps its own remaining magazine. The crosshair shows your real spread — it blooms while you spray or run, tightens when you aim down sights, and settles when you pause. Headshots hit almost double and damage falls off with range (fastest on the SMG). The Marksman moves a touch slower; the SMG a touch faster. Reload with R / RELOAD; an empty trigger auto-reloads. Reserve ammo is endless — magazines are the limit.</li>
           <li><b>Frag grenade (v4.6):</b> everyone spawns with <b>1 frag per life</b> (refilled on respawn, shown as the FRAG chip by your ammo). Throw it with <b>G</b> on desktop or the <b>GRENADE</b> button on mobile — it arcs toward your crosshair, bounces off walls and cover, then blinks and beeps for about 1.6s before it pops, so run! The blast hurts most up close and fades with distance; solid cover blocks most of it, your own frag only singes you, spawn shields block it, and in Team Deathmatch it never hurts teammates. Bots occasionally toss theirs too — listen for the beep and move. No cooking, no other grenade types (yet).</li>
           <li>Rifle: 5 body hits = a KO (3 headshots). SMG: about 9 close-range hits, sprayed fast. Marksman: 2 body hits, 1 headshot. You respawn after 3 seconds with a brief shield. First to <b>10 KOs</b> (or best score at 3:00) wins.</li>
-          <li><b>Match stats &amp; MVP (v4.7):</b> your KOs, deaths, K/D, accuracy, headshots, best KO streak and grenade KOs show on the end screen — and mid-match if you <b>hold Tab</b> (desktop) or <b>tap the scoreboard strip</b> (touch). The top scorer gets a <b>★ MVP</b> badge (ties share it). Your personal bests — best streak, best accuracy (10+ shots), most KOs — save on this device only and show in the menu.</li>
+          <li><b>Match stats &amp; MVP (v4.7):</b> your KOs, deaths, K/D, accuracy, headshots, best KO streak and grenade KOs show on the end screen — and mid-match if you <b>hold Tab</b> (desktop). The score strip itself is display-only since v8.9, so camera drags starting on it still rotate your view. The top scorer gets a <b>★ MVP</b> badge (ties share it). Your personal bests — best streak, best accuracy (10+ shots), most KOs — save on this device only and show in the menu.</li>
           <li><b>Death recap &amp; kill banner (v4.9):</b> when you get KO'd, a small card under the respawn countdown shows who got you (BOT tag and ▲ RED / ● BLUE team label included), the weapon or frag they used, headshot or body shot, how far away they were, and how much HP they had left — anything the game doesn't know is simply left out, and the card clears the moment you respawn. When you KO someone, a short ★ banner under your hitmarker names them with the weapon and a ✖ HEADSHOT marker when it applies. Both follow your HUD-size, reduce-flash and damage-numbers settings and never cover the crosshair or touch buttons.</li>
           <li><b>Killstreak announcements (v5.1):</b> KO rivals back-to-back without getting KO'd yourself and the game shouts it — <b>🔥 DOUBLE KO</b> at 2 in a row, <b>TRIPLE KO</b> at 3, <b>QUAD KO</b> at 4 and <b>RAMPAGE ×5</b> (and beyond) — as a short banner up top, clear of your crosshair and touch buttons, with a little <b>🔥 ×N STREAK</b> chip on your HP/weapon plate while the streak is alive. Frag-grenade KOs count, in Free-for-All and Team Deathmatch, solo and online. Getting KO'd (or the match ending) resets it. If an <i>enemy</i> is the one heating up, the killfeed warns you instead — “🔥 [name] is on a 3 KO streak!” — so you know who to watch. Each tier gets its own little sting (volume, mute and sound captions all apply), and reduce-flash keeps the banner calm.</li>
-          <li><b>Pickup beacons &amp; respawn timers (v5.2):</b> pickups are easier to spot — a bobbing <b>green ✚ marker</b> floats over medkits (+45 HP) and an <b>orange ◆ marker</b> over rapid-fire stars (8s), each with a soft ground ring and a faint light beam in the same colour. When one gets taken, a small dimmed marker stays at that spot with a <b>countdown</b> (about 1.2s) until the replacement pickup drops at a fresh spot, so you can time your route. Nothing about pickups changed — same types, amounts, spots and timing. Low quality / Battery Saver keeps just the plain marker, reduce-flash steadies the bobbing, and the countdown label follows your HUD-size setting.</li>
-          <li><b>Local achievements (v5.3):</b> eight achievements to chase — <b>First Blood</b> (first KO of a match), <b>Sharpshooter</b> (5 headshot KOs), <b>Triple Threat</b> (3 KOs in a row), <b>Grenade Chef</b> (a frag KO), <b>Comeback</b> (a KO while under 30 HP), <b>Survivor</b> (60 seconds alive), <b>Medic Run</b> (3 medkits picked up) and <b>MVP Moment</b> (finish a match as ★ MVP). Unlocks pop a small toast at the screen edge, and your progress (like 3/5) saves on this device only — check the <b>🏆 Achievements</b> list in the menu or under ⚙ Settings, where you can also reset them. Purely local bragging rights: nothing is sent to other players and gameplay is untouched. Since <b>v8.1</b>, tap an unlocked achievement to pin up to <b>3</b> on your profile card's <b>🏆 Trophy Shelf</b> (tap again to unpin; locked ones can't be pinned, and a full shelf asks you to unpin one first) — pins save per account/guest on this device only and other players never see them.</li>
+          <li><b>Pickup beacons &amp; respawn timers (v5.2):</b> pickups are easier to spot — a bobbing <b>green ✚ marker</b> floats over medkits (+45 HP) and an <b>orange ◆ marker</b> over rapid-fire stars (8s), each with a soft ground ring and a faint light beam in the same colour. When one gets taken, a small dimmed marker stays at that spot with a <b>countdown</b> (about 1.2s) until the replacement pickup drops at a fresh spot, so you can time your route. Nothing about pickups changed — same types, amounts, spots and timing. Performance quality / Battery Saver keeps just the plain marker, reduce-flash steadies the bobbing, and the countdown label follows your HUD-size setting.</li>
+          <li><b>Local achievements (v5.3):</b> eight achievements to chase — <b>First Blood</b> (first KO of a match), <b>Sharpshooter</b> (5 headshot KOs), <b>Triple Threat</b> (3 KOs in a row), <b>Grenade Chef</b> (a frag KO), <b>Comeback</b> (a KO while under 30 HP), <b>Survivor</b> (60 seconds alive), <b>Medic Run</b> (3 medkits picked up) and <b>MVP Moment</b> (finish a match as ★ MVP). Unlocks pop a small toast at the screen edge, and your progress (like 3/5) saves on this device only — check the <b>🏆 Achievements</b> list under <b>👤 ACCOUNT</b> (v9.1 — the old ⚙ Settings copy is gone), where you can also reset them. Purely local bragging rights: nothing is sent to other players and gameplay is untouched. Since <b>v8.1</b>, tap an unlocked achievement to pin up to <b>3</b> on your profile card's <b>🏆 Trophy Shelf</b> (tap again to unpin; locked ones can't be pinned, and a full shelf asks you to unpin one first) — pins save per account/guest on this device only and other players never see them.</li>
           <li><b>Site signs &amp; lane markers (v5.4):</b> every map is signposted now — bigger <b>A SITE</b> (orange, triangle badge) and <b>B SITE</b> (blue, diamond badge) signs over each site, <b>lane-name boards</b> with an up-arrow beside every lane door and mid connector (Long / Mid / Short on 67 Yards, Crane Lane / Container Yard / Dockside on Cargo Docks, Ridge Lane / Arcade / Alley on Rooftop Rows — the same names as the radar callouts), name boards on the mid building (Mid / Customs / Clock House), and painted lane + mid names on the ground. Signs read by letter, shape and arrow, not colour alone, sit high on walls so they never hide a fighter or doorway, and are pure decoration — shots and movement pass straight through.</li>
-          <li><b>Shell casings &amp; muzzle smoke (v5.5):</b> your shots eject a spinning brass casing that bounces once on the floor, with a faint smoke wisp at the muzzle — nearby rivals and bots do the same at a reduced rate. Pure decoration, clear of your crosshair; Low quality / Battery Saver trims it and reduce-flash thins the smoke.</li>
+          <li><b>Shell casings &amp; muzzle smoke (v5.5):</b> your shots eject a spinning brass casing that bounces once on the floor, with a faint smoke wisp at the muzzle — nearby rivals and bots do the same at a reduced rate. Pure decoration, clear of your crosshair; Performance quality / Battery Saver trims it and reduce-flash thins the smoke.</li>
           <li><b>Compass strip &amp; site bearings (v5.6):</b> a slim compass tape at the top-centre of the HUD scrolls with the way you face — <b>N / E / S / W</b> ticks with a fixed centre caret — and small <b>A SITE</b> (orange ▲) and <b>B SITE</b> (blue ◆) markers show the bearing to each site on the current map, pinning to the strip edges when a site is behind you. Turn it off under <b>⚙ Settings → Compass strip</b> (on by default, saved on your device).</li>
           <li><b>Damage direction indicator (v5.7):</b> when a shot or frag tags you, a red <b>arc + white chevron</b> flashes on a ring around your crosshair on the side the damage came from — top = in front, bottom = behind, left/right = that side — and it <b>rotates as you turn</b> for the ~1 second it shows, so you always know which way to face. Hits from different sides stack (up to four) and repeat hits from the same side just refresh. If the game genuinely doesn't know the direction, you get a dashed all-around ring instead of a fake arrow. Turn it off under <b>⚙ Settings → Damage direction indicator</b> (on by default, saved on your device); reduce-flash makes it softer and non-flashing.</li>
           <li><b>Weapon inspect (v5.8):</b> press <b>I</b> on desktop, or <b>long-press the WEAPON button</b> on mobile (a quick tap still cycles weapons), and your gun tilts up for about a second so you can admire its side and top, with a soft click-clack through your volume/mute settings. Works on all three weapons and is <b>purely cosmetic</b> — firing, reloading, swapping weapon, taking damage, getting KO'd, or opening chat/settings cancels it instantly back to the normal pose, so it can never block a fight. Spamming it can't stack the animation (short cooldown), and reduce camera shake / reduced-motion makes it shorter and gentler.</li>
           <li><b>HUD scale &amp; high-contrast (v5.9):</b> under <b>⚙ Settings → Accessibility &amp; readability</b> — <b>HUD size Compact / Normal / Large / XL</b> scales your HP/ammo, score &amp; timer, killfeed, compass and banners (touch buttons keep their own size setting, and Large/XL still fit a phone screen), and the new <b>High-contrast HUD</b> toggle adds a near-solid dark backing with bright outlines and stronger text shadow so panels stay readable on bright maps. Both save on your device, apply instantly, and are purely local — gameplay, bots and multiplayer are untouched.</li>
           <li><b>Bigger maps (v4.8, Han's idea):</b> “Make all the map bigger bc there have too much bot” — done. <b>67 Yards, Cargo Docks and Rooftop Rows are all ~49% larger by area</b> (about 83×59 instead of 68×48) at <b>every</b> size — Compact, Standard and Expanded (flank-to-flank included). Lanes and doors are wider and spawns, sites and cover sit further apart, so bot-filled matches breathe; layouts, callouts and fairness are the same, and bot count/difficulty/damage did not change — more room, not fewer or easier bots. That includes <b>67 Yards at Compact, Standard and Expanded</b>; Cargo Docks and Rooftop Rows were enlarged in the same v4.8 update, so no separate map-enlargement follow-ups are pending.</li>
           <li><b>Map size (v4.4, all three maps in v4.5) — bigger map, more fighters:</b> every map has three sizes, picked by the host from the total fighter count (humans + bot fill) at match start. <b>Compact (≤4 fighters, Fill to 4)</b> — striped <b>COMPACT · CLOSED</b> shutter barricades seal the far outer-lane sections (west Long + east Short on 67 Yards, west Crane + east Dockside on Cargo Docks, west Ridge + east Alley on Rooftop Rows — lane doors, window peeks and mid connectors included), so the playable map is genuinely smaller and fights happen faster; both spawns, mid, the A and B sites and two routes between spawns stay open, and pickups inside the closed sections are switched off. <b>Standard (5–6 fighters, Fill to 6)</b> — the complete map (bigger since v4.8). <b>Expanded (7+ fighters, Fill to 8)</b> — the <b>EXPANDED · FLANK</b> shutters in the north and south boundary walls open onto flank annexes beyond the old walls (North/South Flank on 67 Yards, Crane/Dock Flank on Cargo Docks, Ridge/Alley Flank on Rooftop Rows): a full extra covered route on each side with its own cover, pickups, spawn pads and callouts, so 8 fighters aren't crammed. The menu previews the size your bot fill will produce (e.g. “Cargo Docks • Expanded (7+) — 8 fighters”), the status plate and radar corner show map + size + fighters in-match, and the radar greys + hatches closed sections in Compact and draws the green flank annexes in Expanded. If players join/leave or bot fill crosses a threshold mid-match, the new size queues for the <b>next match</b> with a toast (“Next match: EXPANDED map (8 fighters)”) — gates never move mid-fight and nobody teleports. Bots respect every gate, never path into a closed section, and use the flank routes in Expanded.</li>
-          <li><b>Maps (v4.3, third map v4.5, preview cards v6.7) — host picks MAP in the menu:</b> tap a <b>map preview card</b> under the MAP selector to see each map top-down (real walls, orange ▲ <b>A SITE</b>, blue ◆ <b>B SITE</b>, spawn areas) and pick it — same rules as the selector buttons. <b>67 Yards</b> — west vs east spawn, <b>Long</b> (north, long sightline into <b>A site</b>), <b>Mid</b> (courtyard + a building with doors and windows, 67 crystal inside), <b>Short</b> (south flank into <b>B site</b>). <b>Cargo Docks</b> — a container port: <b>Crane Lane</b> (north, container zigzag under the dock crane into <b>A site</b>), <b>Container Yard</b> mid with the <b>Customs House</b> (doors north/south, windows east/west, golden 67 crate stack inside) and warehouse blocks, <b>Dockside</b> (south flank into <b>B site</b>). <b>Rooftop Rows</b> (new) — old-town rooftops: <b>Ridge Lane</b> (north, chimney stacks + dormer block into the raised <b>A terrace</b>), <b>Arcade</b> mid with the <b>Clock House</b> (doors west/east, windows north/south, golden 67 bell inside) and market stalls, <b>Alley</b> (south flank into <b>B terrace</b>). All three maps have raised site platforms with ramps, west/east spawns, and cover that blocks shots — peek, zap, duck back. Your pick saves on your device, applies to solo + rooms you host (the menu preview shows it), and guests play the host's map. Changing map mid-match queues it for the <b>next match</b> — never mid-fight.</li>
+          <li><b>Maps (v4.3, third map v4.5, preview cards v6.7) — host picks MAP on the PLAY screen:</b> tap a <b>map preview card</b> under the MAP selector to see each map top-down (real walls, orange ▲ <b>A SITE</b>, blue ◆ <b>B SITE</b>, spawn areas) and pick it — same rules as the selector buttons. <b>67 Yards</b> — west vs east spawn, <b>Long</b> (north, long sightline into <b>A site</b>), <b>Mid</b> (courtyard + a building with doors and windows, 67 crystal inside), <b>Short</b> (south flank into <b>B site</b>). <b>Cargo Docks</b> — a container port: <b>Crane Lane</b> (north, container zigzag under the dock crane into <b>A site</b>), <b>Container Yard</b> mid with the <b>Customs House</b> (doors north/south, windows east/west, golden 67 crate stack inside) and warehouse blocks, <b>Dockside</b> (south flank into <b>B site</b>). <b>Rooftop Rows</b> (new) — old-town rooftops: <b>Ridge Lane</b> (north, chimney stacks + dormer block into the raised <b>A terrace</b>), <b>Arcade</b> mid with the <b>Clock House</b> (doors west/east, windows north/south, golden 67 bell inside) and market stalls, <b>Alley</b> (south flank into <b>B terrace</b>). All three maps have raised site platforms with ramps, west/east spawns, and cover that blocks shots — peek, zap, duck back. Your pick saves on your device, applies to solo + rooms you host (the menu preview shows it), and guests play the host's map. Map picks live on the PLAY screen (v9.1 — the ⚙ Settings duplicate is gone); a host pick that differs from the current room map queues for the <b>next match</b> — never mid-fight.</li>
           <li>Green medkits heal +45, orange stars give rapid fire. They spawn at set spots: mid, both sites, and the lanes.</li>
-          <li><b>Bots (v3.4):</b> pick <b>BOT FILL</b> — Off, or fill the match to 4 / 6 / 8 total fighters — and <b>BOT SKILL</b> (Chill / Normal / Sweaty) in the menu. Bots tag in and out automatically as real players join and leave, and the host's choices apply to the whole room (the host can also change them mid-match under ⚙). Bots split across Long / Mid / Short, push the A and B sites, peek from cover, retreat when hurt, and only shoot with a clear line of sight. They're always labelled <b>BOT</b>. Up to 8 humans per room.</li>
+          <li><b>Bots (v3.4):</b> pick <b>BOT FILL</b> — Off, or fill the match to 4 / 6 / 8 total fighters — and <b>BOT SKILL</b> (Chill / Normal / Sweaty) on the PLAY screen. Bots tag in and out automatically as real players join and leave, and the host's choices apply to the whole room (v9.1: bot settings live on PLAY only — the ⚙ Settings duplicate is gone). Bots split across Long / Mid / Short, push the A and B sites, peek from cover, retreat when hurt, and only shoot with a clear line of sight. They're always labelled <b>BOT</b>. Up to 8 humans per room.</li>
           <li>The host's tab is the game server — keep it open while you play. <b>If the host leaves or drops (v3.2), the next player automatically re-hosts with the same room code</b> and everyone else auto-rejoins; while that happens you keep playing vs stand-in bots instead of freezing, and your name, code, and score are kept.</li>
-          <li><b>Team Deathmatch (v3.10, polished in v4.1):</b> pick <b>MATCH MODE</b> in the menu (or under ⚙ mid-match if you're hosting) — <b>Free-for-All</b> is the classic default, <b>Team Deathmatch</b> splits everyone into <b>▲ Red vs ● Blue</b>. Teams auto-balance as players join/leave and bots fill both sides evenly (your BOT FILL / BOT SKILL choices still rule). Friendly fire is <b>off</b> — shots pass through teammates (you'll see a <b>○ TEAMMATE — NO DAMAGE</b> shield marker, never a fake hit), and bots/aim assist only target enemies. Teammates are marked <b>ALLY</b> on their nameplate with a white inner ring, and every fighter wears their team shape (▲ triangle / ● disc) on their chest and back, so teams read by shape and label, not colour alone. You respawn on your team's side (▲ Red = west, ● Blue = east), the HUD shows the team score, and the <b>first team to 10 KOs</b> (or best team score at 3:00) wins. Your pick saves on your device and applies to solo + rooms you host; guests play the host's mode. Older versions can still join a Team Deathmatch room — the host enforces teams and friendly fire for everyone.</li>
+          <li><b>Team Deathmatch (v3.10, polished in v4.1):</b> pick <b>MATCH MODE</b> on the PLAY screen (v9.1: match settings live on PLAY only — the ⚙ Settings duplicate is gone) — <b>Free-for-All</b> is the classic default, <b>Team Deathmatch</b> splits everyone into <b>▲ Red vs ● Blue</b>. Teams auto-balance as players join/leave and bots fill both sides evenly (your BOT FILL / BOT SKILL choices still rule). Friendly fire is <b>off</b> — shots pass through teammates (you'll see a <b>○ TEAMMATE — NO DAMAGE</b> shield marker, never a fake hit), and bots/aim assist only target enemies. Teammates are marked <b>ALLY</b> on their nameplate with a white inner ring, and every fighter wears their team shape (▲ triangle / ● disc) on their chest and back, so teams read by shape and label, not colour alone. You respawn on your team's side (▲ Red = west, ● Blue = east), the HUD shows the team score, and the <b>first team to 10 KOs</b> (or best team score at 3:00) wins. Your pick saves on your device and applies to solo + rooms you host; guests play the host's mode. Older versions can still join a Team Deathmatch room — the host enforces teams and friendly fire for everyone.</li>
           <li><b>Chat (v3.5, quick pack v6.9):</b> desktop — <b>Enter</b> to type (T is spray since v7.2), Enter sends, Esc cancels; <b>V</b> or <b>Q</b> opens quick chat (number keys 1–6 send: GG!, Nice shot!, Push A!, Push B!, Need backup!, 67!). Mobile — tap the <b>💬 Chat</b> button to type, or the <b>📣 Quick</b> edge button for one-tap callouts. Messages sync to everyone in the room with names in player colors (bots get a BOT tag), the feed fades when quiet, and join/leave/KO events show as system lines. Hide the feed under ⚙ if you want a clean screen — the button still dots when something new arrives.</li>
           <li><b>Sound (v3.7):</b> every weapon sounds different — Rifle crack, SMG rapid pops, Marksman deep boom — and rival/bot fire gets quieter and pans left/right with distance and direction, so you can hear where shots come from. Volume, mute (<b>M</b> on desktop), and optional sound captions live under <b>⚙ Settings</b> in the menu and in-match; they save on your device. All sounds are made in code — no audio files.</li>
           <li><b>Accessibility (v3.8):</b> under <b>⚙ Settings</b> (menu and in-match) — HUD size (Compact–XL, plus a high-contrast HUD toggle since v5.9), a <b>CROSSHAIR</b> section (v6.4, upgraded v7.7) — 8 colours (white / green / cyan / magenta / yellow / orange / red / blue), <b>size, gap and thickness sliders</b>, centre dot and outline toggles, a live preview and a <b>Reset crosshair</b> button, saved per account (guest keeps its own) — reduce camera shake, reduce screen flash (the damage-direction arc goes softer, never flashing), chat text size, large nameplates, and damage numbers on/off. Hitmarkers also differ by shape, not just color: ✕ hit, bigger ✖ headshot, ★ KO, ○ shielded. Everything saves on your device, applies instantly, and has its own reset button that leaves sound/touch/name/bots alone.</li>
-          <li><b>Performance (v4.0):</b> under <b>⚙ Settings</b> — <b>Quality Auto / High / Medium / Low</b> (Auto is the default: it watches your FPS and steps resolution, shadows, fog distance, and effect counts down or up with a cooldown so it never flip-flops mid-fight), a <b>Battery Saver</b> toggle (Low quality + 30 FPS cap for less heat), and an optional <b>FPS readout</b> next to your ammo. Everything applies instantly without reloading, saves on your device, and is local-only — it never changes gameplay or what other players see. Backgrounding the tab pauses rendering cleanly, and coming back never teleports anyone.</li>
-          <li><b>Lighting &amp; atmosphere (v5.0):</b> pick <b>TIME OF DAY — ☀ Day / 🌇 Dusk / 🌙 Night</b> in the menu or under <b>⚙ Settings</b>. Day is the classic look; Dusk drops a warm low sun with an orange-pink sky and longer shadows; Night goes deep blue with lit windows, glowing lamps and the golden 67 crystal / crate / bell shining. It applies instantly — menu preview and mid-match, no restart — saves on your device, and is <b>yours only</b>: the host never forces a sky on guests, and it changes nothing about bots (same vision, difficulty and damage at every hour), weapons, maps or multiplayer. Night stays readable on purpose — nameplates, radar, callouts, HUD, crosshair, tracers and hitmarkers are just as clear, and fighters keep a soft colour glow so nobody hides in the dark. Your Quality / Battery Saver shadow and fog settings still rule how far you see.</li>
-          <li><b>Tactical minimap &amp; callouts (v4.2, per-map in v4.3):</b> a compact north-up radar of the current map (67 Yards: Long / Mid / Short; Cargo Docks: Crane / Yard / Dockside with colour-coded containers; Rooftop Rows: Ridge / Arcade / Alley with chimney stacks — A &amp; B sites, spawn pads, cover silhouettes, map name in the corner) with your arrow and view cone, plus a <b>callout label</b> under it naming where you are (Long A, Mid, Crane Lane, Customs, Ridge Lane, Clock House, Arcade, A Site, B Site, West/East Spawn…). In Team Deathmatch your teammates show as ▲ Red / ● Blue shapes (BOT teammates have a dark centre dot, downed teammates go hollow); in Free-for-All only you show. <b>No wallhack:</b> enemies never show continuously — one only pings briefly (about 2s, fading) at the spot they fired from. Tactical quick chat carries your callout too — “Help! (Mid)”. Under <b>⚙ Settings</b>: radar on/off, enemy shot-pings, and <b>Small / Medium</b> size (all saved on your device), or press <b>N</b> on desktop; on touch screens tap the radar to expand/collapse it. It follows your HUD size and reduce-flash settings and is drawn locally — nothing extra is sent over the network.</li>
+          <li><b>Performance (v4.0, graphics quality on the SETTINGS screen since v8.8):</b> in the SETTINGS screen <b>GRAPHICS QUALITY</b> section or under <b>⚙ Settings</b> — <b>Auto / High / Balanced / Performance</b> (Auto is the default: it watches your FPS and steps resolution, shadows, fog distance, and effect counts down or up with a cooldown so it never flip-flops mid-fight), a <b>Battery Saver</b> toggle (Performance quality + 30 FPS cap for less heat), and an optional <b>FPS readout</b> next to your ammo. Everything applies instantly without reloading, saves on your device, and is local-only — it never changes gameplay or what other players see. Backgrounding the tab pauses rendering cleanly, and coming back never teleports anyone.</li>
+          <li><b>Lighting &amp; atmosphere (v5.0):</b> pick <b>TIME OF DAY — ☀ Day / 🌇 Dusk / 🌙 Night</b> on the PLAY screen or under <b>⚙ Settings</b>. Day is the classic look; Dusk drops a warm low sun with an orange-pink sky and longer shadows; Night goes deep blue with lit windows, glowing lamps and the golden 67 crystal / crate / bell shining. It applies instantly — menu preview and mid-match, no restart — saves on your device, and is <b>yours only</b>: the host never forces a sky on guests, and it changes nothing about bots (same vision, difficulty and damage at every hour), weapons, maps or multiplayer. Night stays readable on purpose — nameplates, radar, callouts, HUD, crosshair, tracers and hitmarkers are just as clear, and fighters keep a soft colour glow so nobody hides in the dark. Your Quality / Battery Saver shadow and fog settings still rule how far you see.</li>
+          <li><b>Tactical minimap &amp; callouts (v4.2, per-map in v4.3):</b> a compact north-up radar of the current map (67 Yards: Long / Mid / Short; Cargo Docks: Crane / Yard / Dockside with colour-coded containers; Rooftop Rows: Ridge / Arcade / Alley with chimney stacks — A &amp; B sites, spawn pads, cover silhouettes, map name in the corner) with your arrow and view cone, plus a <b>callout label</b> under it naming where you are (Long A, Mid, Crane Lane, Customs, Ridge Lane, Clock House, Arcade, A Site, B Site, West/East Spawn…). In Team Deathmatch your teammates show as ▲ Red / ● Blue shapes (BOT teammates have a dark centre dot, downed teammates go hollow); in Free-for-All only you show. <b>No wallhack:</b> enemies never show continuously — one only pings briefly (about 2s, fading) at the spot they fired from. Tactical quick chat carries your callout too — “Help! (Mid)”. Under <b>⚙ Settings</b>: radar on/off, enemy shot-pings, and <b>Small / Medium</b> size (all saved on your device), or press <b>N</b> on desktop; the radar frame is display-only, so camera drags starting on it still rotate (v8.9). It follows your HUD size and reduce-flash settings and is drawn locally — nothing extra is sent over the network.</li>
           <li><b>Connection status (v3.2):</b> the top-left plate shows connecting / connected / reconnecting / disconnected with a <b>measured ping</b> (or last-sync time when ping can't be measured, e.g. an older version). The player list (top-right) shows who's in the room, who the host is, and each player's connection state. Copy code / Copy invite buttons are there too, with a manual-copy box if an embed blocks the clipboard.</li>
         </ul>
       </div>
@@ -2234,6 +2496,37 @@
       <summary>Update list</summary>
       <div class="body">
         <!-- Future updates: add a new version block at the TOP of this list. -->
+        <p style="margin:4px 0"><b>v9.2 — Button Layout Editor (2026-12-20)</b></p>
+        <ul>
+          <li><b>Your thumbs, your layout, bestie (Han's idea):</b> new <b>📱 BUTTON LAYOUT EDITOR</b> in <b>⚙ SETTINGS → 🕹 Controls</b> (and in the in-match ⚙ panel) shows a phone-frame preview with your real touch buttons — <b>joystick, DASH, FIRE, AIM, RELOAD, WEAPON, GRENADE, SPRAY, PING, EMOTE, Chat, Quick, ⚙ and Leave</b> (this game has no jump, so DASH is the movement button). <b>Drag any button</b> to move it, tap one and use the big <b>size slider / − / +</b> to resize just that button (60%–180%), then <b>Save layout</b> — it applies in-match on touch devices straight away. <b>Reset Default</b> puts everything back to the classic spots.</li>
+          <li><b>Saved per account, on this device only:</b> your layout is stored in localStorage under your account (switching accounts swaps layouts, like your crosshair) — existing accounts, settings and PINs are untouched, PIN still a salted hash that never leaves this device, and nothing about your layout is ever sent over the network. Buttons you never move keep their exact classic position, and left-handed touch still mirrors everything you have not customised.</li>
+          <li><b>Same game underneath, zero protocol/gameplay change:</b> the account gate still shows first (log out lands back there), the v9.0 four-button menu and v9.1 Game / Controls / Audio / Display settings stand, and the v8.9 HUD drag fix stands (only real buttons, the joystick and chat capture your touch). UI only — bot difficulty, maps, weapons and room codes are untouched, so older clients still play with you fine. The Google Sites embed now titles itself v9.2 and the downloadable standalone file packs this v9.2 build (your accounts and layout are never baked into the download).</li>
+        </ul>
+        <p style="margin:4px 0"><b>v9.1 — Settings Cleanup (2026-12-20)</b></p>
+        <ul>
+          <li><b>Settings finally got its glow-up, bestie (Han's idea):</b> the <b>⚙ SETTINGS</b> screen and the in-match <b>⚙ panel</b> are now organised into four clear sections — <b>🎮 Game</b> (damage numbers, damage direction, chat feed), <b>🕹 Controls</b> (mouse + touch sensitivity, fine-aim, button size/opacity, left-handed touch, vibration, aim assist), <b>🔊 Audio</b> (master + SFX volume, mute, test sound, sound captions) and <b>🖥 Display</b> (field of view, HUD size/contrast, reduce shake/flash, chat text, nameplates, crosshair, radar &amp; compass, time of day, graphics quality, battery saver, FPS readout). Every control is <b>bigger and easier to tap</b> — chunky 56px buttons and selectors, 46px toggles, taller sliders — so phone thumbs stop missing, fr. The SETTINGS screen keeps the quick boxes up front under the same four headings, with a big <b>⚙ ALL SETTINGS</b> button for the full panel.</li>
+          <li><b>Duplicates deleted, features kept:</b> the old ⚙ Settings copies of <b>MAP / MATCH MODE / BOT FILL / BOT SKILL</b> are gone — those live on the <b>▶ PLAY</b> screen only now, exactly as before — and the duplicate <b>🏆 Achievements</b> list is gone from Settings too, since it lives under <b>👤 ACCOUNT</b> (pinning to your Trophy Shelf and resetting still work there). Nothing else was removed: <b>every real setting is still here</b>, in its new section, with the <b>same saved values on this device</b> (guest and account alike) — sound, sensitivity, damage numbers, FOV, left-handed touch, graphics quality and all the rest carry over untouched and still apply live, before and during a match. Time of day stays under Display because it's your-screen-only, not a host/match pick.</li>
+          <li><b>Same game underneath, zero protocol/gameplay change:</b> the account gate still shows first (log out lands back there, PIN still a salted hash that never leaves this device), the v9.0 four-button menu (<b>▶ PLAY · 👤 ACCOUNT · ⚙ SETTINGS · ❓ HOW TO PLAY</b>) and Back navigation are unchanged, and the v8.9 HUD drag fix stands (display panels are pointer-events:none — only buttons, joystick and chat capture touch). FPS controls, weapons/balance, all three maps and Compact/Standard/Expanded tiers, room codes and multiplayer identity are unchanged, and older versions still join and play normally. Bots are untouched — bot count and difficulty never get easier for phone, phone changes stay UI-only. No new external assets, fonts or libraries; existing CC0 credits below stand. Part of Han's continuous updates. The Google Sites embed now titles itself v9.1 and the downloadable standalone file packs this v9.1 build (your accounts and settings choices are never baked into the download).</li>
+          <li><b>Checked before shipping:</b> Game / Controls / Audio / Display sections render on the SETTINGS screen and in the ⚙ panel, map/mode/bots are gone from Settings but still work in PLAY, achievements are gone from Settings but still work in ACCOUNT, settings toggle/slide and persist after reload, the account gate, four-button menu and HUD drag behaviour are intact, the layout fits a phone viewport without overflow, and no console errors. Han's real-phone verdict is still the real test, fr.</li>
+        </ul>
+        <p style="margin:4px 0"><b>v9.0 — Big Clean Main Menu (2026-12-19)</b></p>
+        <ul>
+          <li><b>Four big buttons, no more wall of controls, bestie (Han's idea):</b> after you log in on the account screen (v8.9, unchanged — log in / create / switch / Continue, log out lands back there, PIN still a salted hash that never leaves this device), the main menu is now just <b>▶ PLAY · 👤 ACCOUNT · ⚙ SETTINGS · ❓ HOW TO PLAY</b> with big phone tap targets that fit portrait, landscape and desktop, plus small <b>📰 Update list</b> and <b>🌐 Google Sites / download</b> links underneath. Every sub-screen has a big <b>← Back</b> button, and coming back from a match (or logging in) always lands on the clean home screen.</li>
+          <li><b>Nothing was removed — it just moved house:</b> <b>PLAY</b> holds Quick Play + last-setup chip, Create online room / join with a 6-letter code / Play solo, the map cards + MAP / MATCH MODE / BOT FILL / BOT SKILL / TIME OF DAY pickers, daily challenges, your name, colour, weapon finish, weapon charm, loadout presets and personal bests. <b>ACCOUNT</b> opens your profile card with theme + trophy shelf, stats, level/XP, profile icon, player title, recent matches, achievements, export/import code and log out (the panel opens ready-expanded). <b>SETTINGS</b> holds the full ⚙ Settings button plus the menu sound / sensitivity / damage-numbers / field-of-view / left-handed touch / graphics quality boxes, exactly as before. <b>HOW TO PLAY</b> holds the 🔫 Weapons guide and the full how-to-play text, opened ready to read. The update list and Google Sites embed / standalone download live under the small links on the home screen.</li>
+          <li><b>Same game underneath, zero protocol/gameplay change:</b> the v8.9 HUD drag fix stands (only real buttons, the joystick and chat capture your touch — camera drags starting on display-only HUD still rotate your view), FPS controls, weapons/balance, all three maps (67 Yards / Cargo Docks / Rooftop Rows) and Compact/Standard/Expanded tiers, room codes and multiplayer identity are unchanged, and older versions still join and play normally. Bots are untouched — bot count and difficulty never get easier for phone, phone changes stay UI-only. Accounts, XP, achievements, settings, match history, daily progress and loadout presets all keep their existing saved data. No new external assets, fonts or libraries; existing CC0 credits below stand. Part of Han's continuous updates. The Google Sites embed now titles itself v9.0 and the downloadable standalone file packs this v9.0 build and opens on the account screen, then the new main menu (your accounts, match history, last setup, loadout presets, profile theme picks, pinned trophies, sound/sensitivity/damage-numbers/FOV/left-handed/graphics choices, chosen titles/finishes/charms/crosshair, export/import codes and daily progress are never baked into the download).</li>
+          <li><b>Checked before shipping:</b> account gate still shows first, logging in lands on the new big menu, PLAY / ACCOUNT / SETTINGS / HOW TO PLAY (plus Update list and Google Sites) each open and Back returns home, a solo match still starts from the PLAY screen, the create/join room-code controls are intact, the menu fits a phone viewport without covering or blocking, and no console errors. Han's real-phone verdict is still the real test, fr.</li>
+        </ul>
+        <p style="margin:4px 0"><b>v8.9 — Account Gate + HUD Drag Fix Pack (2026-12-19)</b></p>
+        <ul>
+          <li><b>Account system shows FIRST now, bestie (Han's idea):</b> the game opens on a big, clean <b>account screen</b> — title, big username + PIN fields, big <b>Log in</b> / <b>Create account</b> buttons, and your accounts on this device as big tappable rows — and the <b>start menu only shows after you log in</b>. No more guest-first entry and no more hunting for 👤 Account buried in the menu, fr. Already logged in on this device? You get a giant <b>▶ Continue as &lt;name&gt;</b> button with your level/title/XP — one tap to the menu, no PIN re-entry (same stay-logged-in rule as before); logging in as <b>someone else</b> still asks for that account's PIN, a <b>wrong PIN is blocked</b> on the gate, and <b>logging out</b> (or deleting your account) lands you back on the account screen. It's the <b>same v6.0–v6.2 account system</b> underneath — same accounts, stats, XP, achievements and settings, first created account still inherits a copy of your old guest bests/achievements, PIN still stored only as a <b>salted hash</b> on this device and never sent anywhere. Got an export code on a new device? Create/log in first, then import under 👤 Account in the menu as before.</li>
+          <li><b>HUD panels don't eat your camera drag anymore (Han's bug report, screenshot and all):</b> display-only HUD — the <b>PLAYERS list, FIRST TO 10 KO timer, score/KO strip, killfeed/toasts, minimap frame, compass, damage indicators, banners, crosshair and HP/ammo plate</b> — is now <b>pointer-events: none</b>, so a look-drag starting on <b>any</b> of them rotates your camera instead of dying on the panel. Only real controls capture touch: <b>joystick, FIRE/AIM/RELOAD/WEAPON/GRENADE/SPRAY/PING/EMOTE/DASH buttons, chat/quick/emote buttons and panels, ⚙ Settings, Leave, and the copy-code buttons</b> in the player list — move + aim + FIRE multi-touch works exactly as before. Honest trade-offs: the score strip no longer tap-opens match stats (hold <b>Tab</b> on desktop), the radar frame no longer tap-expands (use <b>RADAR SIZE</b> in ⚙ Settings), and the portrait PLAYERS panel stays compact instead of tap-expanding — camera control wins, fr.</li>
+          <li><b>Zero protocol/gameplay change:</b> older versions still join and play normally, room codes and multiplayer identity (username/level/title) are unchanged, and there's <b>zero</b> damage, HP, movement, weapon, map or XP change — bots untouched (never easier), bot count/difficulty don't move. <b>Untouched:</b> FPS controls, weapons/balance, all three maps (67 Yards / Cargo Docks / Rooftop Rows) and Compact/Standard/Expanded tiers, the v6.0–v6.2 account system + XP + v7.0 titles + v7.1 finishes + v7.2 spray tags + v7.3 photo mode + v7.4 quick play + v7.5 minimap pings + v7.6 match history + v7.7 crosshair customizer + v7.8 charms + v7.9 loadout presets + v8.0 profile card themes + v8.1 trophy shelf + v8.2 emote wheel + v8.3 sound settings + v8.4 sensitivity settings + v8.5 damage numbers + v8.6 field of view + v8.7 left-handed touch + v8.8 graphics quality + v6.5 export/import, chat/quick-chat, daily challenges and achievements. No new external assets, fonts or libraries; existing CC0 credits below stand. Part of Han's continuous updates. The Google Sites embed now titles itself v8.9 and the downloadable standalone file packs this v8.9 build and opens on the account screen too (your accounts, match history, last setup, loadout presets, profile theme picks, pinned trophies, sound/sensitivity/damage-numbers/FOV/left-handed/graphics choices, chosen titles/finishes/charms/crosshair, export/import codes and daily progress are never baked into the download).</li>
+        </ul>
+        <p style="margin:4px 0"><b>v8.8 — Graphics Quality Pack (2026-12-19)</b></p>
+        <ul>
+          <li><b>Pick your pretty-vs-smooth trade-off right in the menu, bestie (Han's continuous updates):</b> new <b>GRAPHICS QUALITY</b> selector in the menu — <b>Auto / High / Balanced / Performance</b> — mirrored under <b>⚙ Settings → Performance</b> (menu and in-match, flipping either updates the other instantly, big phone-friendly tap targets). It is the <b>same saved setting</b> as the old Quality picker, so your existing choice carries over untouched: <b>Medium is now called Balanced</b> (pixel-ratio cap 1.5, 512 shadows) and <b>Low is now called Performance</b> (pixel-ratio cap 1, shadows off), same rendering numbers as before, no reset and no surprise. <b>Auto is still the default and behaves exactly as before</b> — it watches your FPS and steps resolution, shadows, fog distance and effect counts down or up with a cooldown so it never flip-flops mid-fight — and the line under the selector tells you what you're actually running right now (tier, pixel ratio, shadows). <b>↺ Reset Graphics (Auto)</b> in the menu puts you back to Auto in one tap (Reset to defaults in ⚙ Settings does too).</li>
+          <li><b>Honest trade-off, local only, zero protocol change:</b> <b>Performance trades visual sharpness and shadows for a smoother phone frame rate</b> — that's the whole deal, no magic — while <b>High</b> (pixel-ratio cap 2, 1024 shadows) is the sharpest and <b>Balanced</b> sits in the middle. Everything applies <b>live</b> (menu preview and mid-match, no reload), saves in <b>localStorage on this device</b> for guest and account play alike — no PIN is stored or sent, other players never see it, and older versions still join and play normally. Battery Saver still overrides with Performance + a 30 FPS cap until you switch it off. There's <b>zero</b> damage, HP, movement-speed, weapon-stats, hitbox or XP change — bots untouched (never easier), and bot count/difficulty don't move. <b>Untouched:</b> weapons/balance, all three maps (67 Yards / Cargo Docks / Rooftop Rows) and Compact/Standard/Expanded tiers, room codes, the v6.0–v6.2 account system + XP + v7.0 titles + v7.1 finishes + v7.2 spray tags + v7.3 photo mode + v7.4 quick play + v7.5 minimap pings + v7.6 match history + v7.7 crosshair customizer + v7.8 charms + v7.9 loadout presets + v8.0 profile card themes + v8.1 trophy shelf + v8.2 emote wheel + v8.3 sound settings + v8.4 sensitivity settings + v8.5 damage numbers + v8.6 field of view + v8.7 left-handed touch + v6.5 export/import, chat/quick-chat, daily challenges and achievements. No new external assets, fonts or libraries; existing CC0 credits below stand. Part of Han's continuous updates. The Google Sites embed now titles itself v8.8 and the downloadable standalone file packs this v8.8 build (your accounts, match history, last setup, loadout presets, profile theme picks, pinned trophies, sound settings, sensitivity settings, damage-numbers choice, FOV choice, left-handed touch choice, graphics quality choice, chosen titles/finishes/charms/crosshair, export/import codes and daily progress are never baked into the download).</li>
+        </ul>
         <p style="margin:4px 0"><b>v8.7 — Left-Handed Phone Controls Pack (2026-12-19)</b></p>
         <ul>
           <li><b>Lefties, your thumbs finally get the menu spotlight, bestie (Han's continuous updates):</b> new <b>LEFT-HANDED TOUCH</b> toggle right in the menu, mirrored under <b>⚙ Settings → Touch</b> (menu and in-match) — it is the <b>same saved setting</b> as the left-handed layout from the touch settings, so if you already had it on, it stays on, and flipping either switch updates the other instantly. <b>Off (default) is the classic layout, pixel for pixel.</b> Flip it <b>on</b> and the phone controls mirror: <b>move joystick + DASH on the right</b> (no jump in this game, fr — DASH is your dodge, and it stays with your movement thumb exactly like the classic side), <b>FIRE / AIM / RELOAD / WEAPON / GRENADE / SPRAY / PING / EMOTE on the left</b> edge, drag zones swapped (<b>right side drag = move, left side drag = aim</b>), chat / radar / player list mirrored too — <b>move + aim + FIRE all at the same time</b>, same button sizes and targets, clear of the centre crosshair, safe areas and device bars in portrait and landscape, with a big phone-friendly tap target on the toggle itself.</li>
@@ -2673,10 +2966,10 @@
           <li>Paste the link, insert it, then stretch the embed <b>full width</b> and tall (about 720px) so the joysticks and FIRE button fit.</li>
           <li>Publish. Friends open your site, one creates a room, everyone else joins with the code.</li>
         </ol>
-        <p>Want the game as one file instead? Download the standalone version (<b>v8.7</b>) — a single HTML file with everything inside. Open it directly, or host it on any static host and embed that URL the same way.</p>
-        <button class="smallBtn" id="downloadBtn" type="button">Download standalone HTML (v8.7)</button>
-        <p style="margin:10px 0 4px">Embedding on another site? Copy this v8.7 embed code and replace the placeholder with your game link:</p>
-        <textarea id="embedCode" readonly>&lt;iframe src="PASTE-GAME-LINK-HERE" width="100%" height="720" style="border:0;border-radius:16px" allow="fullscreen" title="67 Blaster Arena v8.7"&gt;&lt;/iframe&gt;</textarea>
+        <p>Want the game as one file instead? Download the standalone version (<b>v9.2</b>) — a single HTML file with everything inside. Open it directly, or host it on any static host and embed that URL the same way.</p>
+        <button class="smallBtn" id="downloadBtn" type="button">Download standalone HTML (v9.2)</button>
+        <p style="margin:10px 0 4px">Embedding on another site? Copy this v9.2 embed code and replace the placeholder with your game link:</p>
+        <textarea id="embedCode" readonly>&lt;iframe src="PASTE-GAME-LINK-HERE" width="100%" height="720" style="border:0;border-radius:16px" allow="fullscreen" title="67 Blaster Arena v9.2"&gt;&lt;/iframe&gt;</textarea>
         <button class="smallBtn" id="copyEmbedBtn" type="button">Copy embed code</button>
         <p style="margin-top:10px">Online play uses peer-to-peer WebRTC. If a school or office network blocks it, room creation will fail there — try another network, or play solo vs bots.</p>
       </div>
@@ -2697,11 +2990,93 @@
   </div>
 </div>
 
+
+<div class="overlay hidden" id="layoutOverlay">
+  <div class="card" id="layoutCard" role="dialog" aria-modal="true" aria-label="Button layout editor">
+    <h2>📱 Button Layout Editor</h2>
+    <p class="sub">Drag any button to move it. Tap a button (or a name below), then use the size slider to resize just that one. <b>Save layout</b> applies it in-match on touch devices. <span id="layoutScopeNote"></span></p>
+    <div id="layoutFrame" aria-label="Phone preview — drag buttons to move them"><div class="layNotch"></div><div class="layCross">+</div></div>
+    <div id="layoutChips" role="group" aria-label="Choose a button"></div>
+    <div id="layoutSizeRow">
+      <span class="laySelName" id="layoutSelName">FIRE size</span>
+      <button id="layoutMinusBtn" type="button" aria-label="Make selected button smaller">−</button>
+      <input type="range" id="layoutSize" min="60" max="180" step="5" value="100" aria-label="Selected button size percent" />
+      <button id="layoutPlusBtn" type="button" aria-label="Make selected button bigger">+</button>
+      <span id="layoutSizeVal">100%</span>
+    </div>
+    <div id="layoutBtnRow">
+      <button id="layoutSaveBtn" type="button">💾 Save layout</button>
+      <button id="layoutResetBtn" type="button">↺ Reset Default</button>
+      <button id="layoutCloseBtn" type="button">✕ Close</button>
+    </div>
+    <p id="layoutMsg" aria-live="polite"></p>
+  </div>
+</div>
+
 <div class="overlay hidden" id="settingsOverlay">
   <div class="card" id="settingsCard" role="dialog" aria-label="Settings">
     <h2>Settings</h2>
-    <p class="sub">Sound, sensitivity, field of view, damage numbers, touch, accessibility, radar, compass, lighting, performance, map, and match mode.  Changes apply instantly and save on this device — they also work in the downloadable standalone file. In a match, tap ⚙ (or press O on desktop) to reopen this.</p>
-    <h3 class="setHead">Sound</h3>
+    <p class="sub">Organised into <b>Game · Controls · Audio · Display</b> with big, easy-to-tap controls. Changes apply instantly and save on this device — they also work in the downloadable standalone file. In a match, tap ⚙ (or press O on desktop) to reopen this. <b>Map, match mode and bots</b> live on the <b>▶ PLAY</b> screen and <b>achievements</b> under <b>👤 ACCOUNT</b> — no duplicates here anymore.</p>
+        <h3 class="setSection">🎮 Game<small>Damage feedback and chat while you fight.</small></h3>
+    <div class="setRow">
+      <div class="setLab"><b>Damage Numbers</b><small>Floating numbers at the hit point when your shots land (v8.5) — headshots orange with a ✖ marker, rising and fading in ~0.7s, max 12 at once. Same toggle as the menu DAMAGE NUMBERS section, saved on this device. Off still shows the hitmarker plus HEADSHOT / KO / SHIELDED.</small></div>
+      <input type="checkbox" id="a11yDmgNumbers" aria-label="Damage Numbers" checked />
+    </div>
+    <div class="setRow">
+      <div class="setLab"><b>Damage direction indicator</b><small>Arc + chevron around your crosshair pointing where damage came from; it rotates as you turn and fades in about a second. A dashed ring means the direction is unknown.</small></div>
+      <input type="checkbox" id="a11yDmgDir" aria-label="Damage direction indicator" checked />
+    </div>
+    <div class="setRow">
+      <div class="setLab"><b>Chat feed</b><small>Show recent chat messages over the game. Off = only the 💬 button, with a dot when something new arrives. Opening chat always shows history.</small></div>
+      <input type="checkbox" id="setChatFeed" aria-label="Chat feed" />
+    </div>
+    <h3 class="setSection">🕹 Controls<small>Aim speed, touch buttons and phone layout.</small></h3>
+<h3 class="setHead">Sensitivity</h3>
+    <div class="setRow">
+      <div class="setLab"><b>Mouse sensitivity</b><small>How fast mouse-look turns your view on desktop (pointer-lock and drag-look). x1.00 is the classic speed (v8.4). Saved on this device.</small></div>
+      <input type="range" id="setMouseSens" min="30" max="250" step="5" value="100" aria-label="Mouse sensitivity" />
+      <span class="setVal" id="setMouseSensVal">x1.00</span>
+    </div>
+    <div class="setRow">
+      <div class="setLab"><b>Touch / look sensitivity</b><small>How fast drag-aim turns your view on phone. x1.00 is the classic speed (v8.4); fine-aim while firing stays separate below. Saved on this device.</small></div>
+      <input type="range" id="setLook" min="30" max="250" step="5" value="100" aria-label="Touch / look sensitivity" />
+      <span class="setVal" id="setLookVal">x1.00</span>
+    </div>
+    <div class="setRow">
+      <div class="setLab"><b>Reset sensitivity</b><small>Puts mouse and touch / look sensitivity back to x1.00, the classic aim speed.</small></div>
+      <button class="smallBtn" id="setSensResetBtn" type="button" style="margin:0;min-height:48px">↺ Reset Sensitivity</button>
+    </div>
+    <h3 class="setHead">Touch</h3>
+    <div class="setRow">
+      <div class="setLab"><b>Fine-aim while firing</b><small>Aim slows down while you hold FIRE or AIM, for steadier tracking. 100% = no slowdown.</small></div>
+      <input type="range" id="setFine" min="30" max="100" step="5" aria-label="Fine-aim sensitivity while firing" />
+      <span class="setVal" id="setFineVal">75%</span>
+    </div>
+    <div class="setRow">
+      <div class="setLab"><b>Button size</b><small>FIRE, DASH, RELOAD, WEAPON, AIM, and chat button size.</small></div>
+      <input type="range" id="setBtnSize" min="80" max="140" step="5" aria-label="Button size" />
+      <span class="setVal" id="setBtnSizeVal">100%</span>
+    </div>
+    <div class="setRow">
+      <div class="setLab"><b>Button opacity</b><small>Lower = see more of the map through the controls (chat button included).</small></div>
+      <input type="range" id="setBtnOpacity" min="35" max="100" step="5" aria-label="Button opacity" />
+      <span class="setVal" id="setBtnOpacityVal">100%</span>
+    </div>
+    <div class="setRow">
+      <div class="setLab"><b>Left-handed touch</b><small>Joystick + DASH move to the right side; FIRE, AIM, RELOAD, WEAPON, GRENADE, SPRAY, PING, EMOTE and chat mirror to the left (v8.7). Same toggle as the menu LEFT-HANDED TOUCH section, saved on this device. Phone UI only.</small></div>
+      <input type="checkbox" id="setLefty" aria-label="Left-handed touch" />
+    </div>
+    <button id="layoutOpenBtn" type="button">📱 BUTTON LAYOUT EDITOR<small>Drag your phone buttons anywhere and resize each one (v9.2, Han's idea). Saved for your account on this device; Reset Default inside restores the classic layout.</small></button>
+    <div class="setRow">
+      <div class="setLab"><b>Vibration</b><small>Short buzzes when you fire, get hit, and get KO'd. Needs a phone that supports it.</small></div>
+      <input type="checkbox" id="setHaptics" aria-label="Vibration" />
+    </div>
+    <div class="setRow">
+      <div class="setLab"><b>Aim assist</b><small>Gentle pull toward a visible rival near your crosshair while firing. Never through walls.</small></div>
+      <input type="checkbox" id="setAimAssist" aria-label="Aim assist" />
+    </div>
+        <h3 class="setSection">🔊 Audio<small>How loud the zap-zap is.</small></h3>
+<h3 class="setHead">Volume, mute &amp; captions</h3>
     <div class="setRow">
       <div class="setLab"><b>Master volume</b><small>Overall loudness for gunfire, hits, chat blips, and jingles. Press M on desktop to mute.</small></div>
       <input type="range" id="setVolume" min="0" max="100" step="5" aria-label="Master volume" />
@@ -2724,22 +3099,8 @@
       <div class="setLab"><b>Sound captions</b><small>Small captions for big sounds — [KO], [headshot], [reloading], [player joined], [match ending].</small></div>
       <input type="checkbox" id="setCaptions" aria-label="Sound captions" />
     </div>
-    <h3 class="setHead">Sensitivity</h3>
-    <div class="setRow">
-      <div class="setLab"><b>Mouse sensitivity</b><small>How fast mouse-look turns your view on desktop (pointer-lock and drag-look). x1.00 is the classic speed (v8.4). Saved on this device.</small></div>
-      <input type="range" id="setMouseSens" min="30" max="250" step="5" value="100" aria-label="Mouse sensitivity" />
-      <span class="setVal" id="setMouseSensVal">x1.00</span>
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Touch / look sensitivity</b><small>How fast drag-aim turns your view on phone. x1.00 is the classic speed (v8.4); fine-aim while firing stays separate below. Saved on this device.</small></div>
-      <input type="range" id="setLook" min="30" max="250" step="5" value="100" aria-label="Touch / look sensitivity" />
-      <span class="setVal" id="setLookVal">x1.00</span>
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Reset sensitivity</b><small>Puts mouse and touch / look sensitivity back to x1.00, the classic aim speed.</small></div>
-      <button class="smallBtn" id="setSensResetBtn" type="button" style="margin:0;min-height:48px">↺ Reset Sensitivity</button>
-    </div>
-    <h3 class="setHead">View</h3>
+        <h3 class="setSection">🖥 Display<small>View, HUD, crosshair, radar, lighting and graphics.</small></h3>
+<h3 class="setHead">View</h3>
     <div class="setRow">
       <div class="setLab"><b>Field of View</b><small>How wide your view is, 60°–110° (v8.6). 74° is the classic in-match view; portrait phones keep their extra +8° wider framing and the menu preview keeps its tighter framing — this slider shifts all of them together. Applies live, saved on this device.</small></div>
       <input type="range" id="setFov" min="60" max="110" step="1" value="74" aria-label="Field of View" />
@@ -2748,38 +3109,6 @@
     <div class="setRow">
       <div class="setLab"><b>Reset FOV</b><small>Puts Field of View back to 74°, the classic view.</small></div>
       <button class="smallBtn" id="setFovResetBtn" type="button" style="margin:0;min-height:48px">↺ Reset FOV</button>
-    </div>
-    <h3 class="setHead">Touch</h3>
-    <div class="setRow">
-      <div class="setLab"><b>Fine-aim while firing</b><small>Aim slows down while you hold FIRE or AIM, for steadier tracking. 100% = no slowdown.</small></div>
-      <input type="range" id="setFine" min="30" max="100" step="5" aria-label="Fine-aim sensitivity while firing" />
-      <span class="setVal" id="setFineVal">75%</span>
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Button size</b><small>FIRE, DASH, RELOAD, WEAPON, AIM, and chat button size.</small></div>
-      <input type="range" id="setBtnSize" min="80" max="140" step="5" aria-label="Button size" />
-      <span class="setVal" id="setBtnSizeVal">100%</span>
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Button opacity</b><small>Lower = see more of the map through the controls (chat button included).</small></div>
-      <input type="range" id="setBtnOpacity" min="35" max="100" step="5" aria-label="Button opacity" />
-      <span class="setVal" id="setBtnOpacityVal">100%</span>
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Left-handed touch</b><small>Joystick + DASH move to the right side; FIRE, AIM, RELOAD, WEAPON, GRENADE, SPRAY, PING, EMOTE and chat mirror to the left (v8.7). Same toggle as the menu LEFT-HANDED TOUCH section, saved on this device. Phone UI only.</small></div>
-      <input type="checkbox" id="setLefty" aria-label="Left-handed touch" />
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Vibration</b><small>Short buzzes when you fire, get hit, and get KO'd. Needs a phone that supports it.</small></div>
-      <input type="checkbox" id="setHaptics" aria-label="Vibration" />
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Aim assist</b><small>Gentle pull toward a visible rival near your crosshair while firing. Never through walls.</small></div>
-      <input type="checkbox" id="setAimAssist" aria-label="Aim assist" />
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Chat feed</b><small>Show recent chat messages over the game. Off = only the 💬 button, with a dot when something new arrives. Opening chat always shows history.</small></div>
-      <input type="checkbox" id="setChatFeed" aria-label="Chat feed" />
     </div>
     <h3 class="setHead">Accessibility &amp; readability</h3>
     <div class="setRow hudSizeRow">
@@ -2805,14 +3134,6 @@
     <div class="setRow">
       <div class="setLab"><b>Nameplates</b><small>Large = bigger name + HP bars over rivals and bots.</small></div>
       <div class="seg a11ySeg" id="a11yNameSeg" role="group" aria-label="Nameplate size"></div>
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Damage Numbers</b><small>Floating numbers at the hit point when your shots land (v8.5) — headshots orange with a ✖ marker, rising and fading in ~0.7s, max 12 at once. Same toggle as the menu DAMAGE NUMBERS section, saved on this device. Off still shows the hitmarker plus HEADSHOT / KO / SHIELDED.</small></div>
-      <input type="checkbox" id="a11yDmgNumbers" aria-label="Damage Numbers" checked />
-    </div>
-    <div class="setRow">
-      <div class="setLab"><b>Damage direction indicator</b><small>Arc + chevron around your crosshair pointing where damage came from; it rotates as you turn and fades in about a second. A dashed ring means the direction is unknown.</small></div>
-      <input type="checkbox" id="a11yDmgDir" aria-label="Damage direction indicator" checked />
     </div>
     <h3 class="setHead">CROSSHAIR</h3>
     <p class="botNote" id="crossScopeNote">Saved for Guest on this device.</p>
@@ -2850,7 +3171,7 @@
     <button class="ghostBtn" id="a11yResetBtn" type="button">Reset accessibility settings</button>
     <h3 class="setHead">Radar &amp; compass</h3>
     <div class="setRow">
-      <div class="setLab"><b>Radar minimap</b><small>North-up map of the current map (67 Yards, Cargo Docks or Rooftop Rows) with your marker + view cone, A/B sites, and (in Team Deathmatch) ▲/● teammate markers. Press N on desktop to toggle; on touch screens tap the radar to expand/collapse it (that tap never moves, looks, or fires).</small></div>
+      <div class="setLab"><b>Radar minimap</b><small>North-up map of the current map (67 Yards, Cargo Docks or Rooftop Rows) with your marker + view cone, A/B sites, and (in Team Deathmatch) ▲/● teammate markers. Press N on desktop to toggle. The radar frame is display-only — camera drags starting on it still rotate your view (v8.9).</small></div>
       <input type="checkbox" id="setRadar" aria-label="Radar minimap" checked />
     </div>
     <div class="setRow">
@@ -2865,7 +3186,7 @@
       <span class="botLab">RADAR SIZE<small>Small / Medium</small></span>
       <div class="seg" id="radarSizeSeg" role="group" aria-label="Radar size"></div>
     </div>
-    <p class="botNote">The label under the radar is your current callout (Long A, Mid, Crane Lane, Customs, Ridge Lane, Clock House, B Site…). On touch screens, tap the radar to expand it for a closer look and tap again to shrink it back.</p>
+    <p class="botNote">The label under the radar is your current callout (Long A, Mid, Crane Lane, Customs, Ridge Lane, Clock House, B Site…). Use RADAR SIZE above for a bigger radar — the frame itself never blocks a camera drag (v8.9).</p>
     <h3 class="setHead">Lighting &amp; atmosphere</h3>
     <div class="botRow">
       <span class="botLab">TIME OF DAY<small>Your screen only</small></span>
@@ -2873,13 +3194,13 @@
     </div>
     <p class="botNote" id="todNote2"></p>
     <h3 class="setHead">Performance</h3>
-    <div class="botRow">
-      <span class="botLab">QUALITY<small>Graphics</small></span>
+    <div class="botRow gfxRow">
+      <span class="botLab">GRAPHICS QUALITY<small>Same selector as the menu (v8.8)</small></span>
       <div class="seg" id="perfQualitySeg" role="group" aria-label="Graphics quality"></div>
     </div>
-    <p class="botNote">Auto (default) watches your FPS and steps resolution, shadows, fog distance, and effect counts down or up to stay smooth. Applies instantly, no reload.</p>
+    <p class="botNote">Auto (default) watches your FPS and steps resolution, shadows, fog distance, and effect counts down or up to stay smooth — exactly as before. High is sharpest, Balanced is the middle ground, Performance trades visual sharpness and shadows for a smoother phone frame rate. Applies instantly, no reload.</p>
     <div class="setRow">
-      <div class="setLab"><b>Battery Saver</b><small>Forces Low quality and caps at 30 FPS for less heat and battery drain. Overrides Quality until you turn it off.</small></div>
+      <div class="setLab"><b>Battery Saver</b><small>Forces Performance quality and caps at 30 FPS for less heat and battery drain. Overrides Quality until you turn it off.</small></div>
       <input type="checkbox" id="setBattery" aria-label="Battery saver" />
     </div>
     <div class="setRow">
@@ -2887,33 +3208,7 @@
       <input type="checkbox" id="setShowFps" aria-label="Show FPS readout" />
     </div>
     <p class="botNote" id="perfNote"></p>
-    <h3 class="setHead">Match mode &amp; map</h3>
-    <div class="botRow">
-      <span class="botLab">MAP<small>Host picks · next match</small></span>
-      <div class="seg" id="mapSeg2" role="group" aria-label="Map"></div>
-    </div>
-    <p class="botNote" id="mapNote2"></p>
-    <p class="botNote" id="mapSizeNote2"></p>
-    <div class="botRow">
-      <span class="botLab">MATCH MODE<small>Host picks</small></span>
-      <div class="seg" id="modeSeg2" role="group" aria-label="Match mode"></div>
-    </div>
-    <p class="botNote" id="modeNote2"></p>
-    <h3 class="setHead">Bots</h3>
-    <div class="botRow">
-      <span class="botLab">BOT FILL<small>Total fighters</small></span>
-      <div class="seg" id="botFillSeg2" role="group" aria-label="Bot fill"></div>
-    </div>
-    <div class="botRow">
-      <span class="botLab">BOT SKILL<small>How sweaty?</small></span>
-      <div class="seg" id="botDiffSeg2" role="group" aria-label="Bot difficulty"></div>
-    </div>
-    <p class="botNote" id="botNote2"></p>
-    <h3 class="setHead">Achievements</h3>
-    <p class="botNote">Local only — saved on this device, never sent to other players. <span class="achCount">0/8 unlocked</span>. Tap an unlocked achievement to pin/unpin it on your profile card 🏆 Trophy Shelf (max 3, v8.1).</p>
-    <div class="achList" id="achListSettings"></div>
-    <button class="ghostBtn achResetBtn" type="button">Reset achievements</button>
-    <button class="bigBtn" id="settingsCloseBtn" type="button">Done</button>
+        <button class="bigBtn" id="settingsCloseBtn" type="button">Done</button>
     <button class="ghostBtn" id="settingsResetBtn" type="button">Reset to defaults</button>
   </div>
 </div>
@@ -3004,6 +3299,318 @@ function applyTouchSettings(){
   document.body.classList.toggle('chatHidden', !touchSettings.chatFeed);
   if (typeof joyHome === 'function' && typeof joyState !== 'undefined' && joyState && !joyState.id) joyHome();
 }
+
+/* ================= button layout editor (v9.2, Han's idea) =================
+   Phone UI only: drag/resize the real touch buttons on a phone-frame
+   preview, saved per account on this device (same scoping as the v7.7
+   crosshair). Only buttons actually moved/resized are stored, as a
+   centre position (% of screen) + own size scale; untouched buttons
+   keep their exact classic CSS spot and lefty mirror. Never sent over
+   the network, never touches accounts/settings keys or gameplay. */
+var LAYOUT_KEY = 'blaster67.btnLayout.v1';
+var LAYOUT_MIN_S = 0.6, LAYOUT_MAX_S = 1.8;
+var LAYOUT_DEFS = [
+  { id:'joy',        label:'MOVE',    name:'Joystick', w:128, h:128, x:.097, y:.738, global:false, bg:'rgba(255,255,255,.10)', bd:'rgba(255,255,255,.5)' },
+  { id:'dashBtn',    label:'DASH',    name:'DASH',     w:72,  h:72,  x:.083, y:.441, global:true,  bg:'radial-gradient(circle at 35% 30%, #4da3ff, #2b6fd6 70%, #1c4f9e)', bd:'rgba(255,255,255,.6)' },
+  { id:'fireBtn',    label:'FIRE',    name:'FIRE',     w:92,  h:92,  x:.905, y:.415, global:true,  bg:'radial-gradient(circle at 35% 30%, #ff8a5c, #ff5a3c 65%, #d63c22)', bd:'#ffd97a' },
+  { id:'aimBtn',     label:'AIM',     name:'AIM',      w:66,  h:66,  x:.812, y:.679, global:true,  bg:'radial-gradient(circle at 35% 30%, #2b6f8f, #1c4f6e 70%, #12334a)', bd:'rgba(83,224,255,.9)' },
+  { id:'reloadBtn',  label:'RELOAD',  name:'RELOAD',   w:66,  h:66,  x:.906, y:.679, global:true,  bg:'radial-gradient(circle at 35% 30%, #5a5f7d, #33374f 70%, #22263a)', bd:'rgba(255,217,122,.85)' },
+  { id:'weaponBtn',  label:'WEAPON',  name:'WEAPON',   w:66,  h:66,  x:.906, y:.879, global:true,  bg:'radial-gradient(circle at 35% 30%, #2e7d5b, #1d5c40 70%, #123d2a)', bd:'rgba(142,240,179,.9)' },
+  { id:'nadeBtn',    label:'GRENADE', name:'GRENADE',  w:66,  h:66,  x:.812, y:.879, global:true,  bg:'radial-gradient(circle at 35% 30%, #6b7d2e, #47571c 70%, #2c3a10)', bd:'rgba(255,197,61,.9)' },
+  { id:'sprayBtn',   label:'SPRAY',   name:'SPRAY',    w:66,  h:66,  x:.707, y:.618, global:true,  bg:'radial-gradient(circle at 35% 30%, #7b3fa0, #552a75 70%, #371a4d)', bd:'rgba(199,125,255,.9)' },
+  { id:'pingBtn',    label:'PING',    name:'PING',     w:66,  h:66,  x:.707, y:.879, global:true,  bg:'radial-gradient(circle at 35% 30%, #1f7fa8, #145a7d 70%, #0b3a54)', bd:'rgba(83,224,255,.9)' },
+  { id:'emoteBtn',   label:'EMOTE',   name:'EMOTE',    w:66,  h:66,  x:.707, y:.418, global:true,  bg:'radial-gradient(circle at 35% 30%, #c24d8f, #8f2f68 70%, #57193f)', bd:'rgba(255,140,200,.9)' },
+  { id:'chatBtn',    label:'💬 Chat', name:'Chat',     w:92,  h:38,  x:.068, y:.213, global:true,  pill:true, bg:'rgba(10,14,38,.85)', bd:'rgba(255,255,255,.4)' },
+  { id:'quickBtn',   label:'📣 Quick',name:'Quick',    w:96,  h:38,  x:.190, y:.213, global:true,  pill:true, bg:'rgba(10,14,38,.85)', bd:'rgba(255,197,61,.6)' },
+  { id:'settingsBtn',label:'⚙',       name:'Settings ⚙',w:48, h:40,  x:.885, y:.065, global:false, pill:true, bg:'rgba(10,14,38,.85)', bd:'rgba(255,255,255,.4)' },
+  { id:'leaveBtn',   label:'Leave',   name:'Leave',    w:72,  h:40,  x:.955, y:.065, global:false, pill:true, bg:'rgba(10,14,38,.85)', bd:'rgba(255,255,255,.4)' }
+];
+var layoutScope = null, layoutSaved = {};
+function layoutScopeKey(){
+  try{
+    var cur = (typeof acctCurrent === 'function') ? acctCurrent() : null;
+    return cur ? 'a:'+cur.id : 'guest';
+  }catch(e){ return 'guest'; }
+}
+function layoutLoadMap(){
+  try{
+    var raw = window.localStorage && window.localStorage.getItem(LAYOUT_KEY);
+    var m = raw ? JSON.parse(raw) : null;
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }catch(e){ return {}; }
+}
+function layoutCleanEntry(e){
+  if (!e || !isFinite(+e.x) || !isFinite(+e.y)) return null;
+  return { x:clamp(+e.x, .03, .97), y:clamp(+e.y, .04, .96),
+           s:isFinite(+e.s) ? clamp(+e.s, LAYOUT_MIN_S, LAYOUT_MAX_S) : 1 };
+}
+function layoutDefaultPos(def){
+  return { x: touchSettings.lefty ? 1-def.x : def.x, y:def.y, s:1 };
+}
+function applyBtnLayout(){
+  var map = layoutLoadMap(), mine = map[layoutScope] || {};
+  layoutSaved = {};
+  LAYOUT_DEFS.forEach(function(def){
+    var el = $(def.id); if (!el) return;
+    var e = layoutCleanEntry(mine[def.id]);
+    if (e) layoutSaved[def.id] = e;
+    if (e){
+      el.classList.add('layCustom');
+      el.classList.toggle('layGlobal', !!def.global);
+      el.style.left = (e.x*100)+'%';
+      el.style.top = (e.y*100)+'%';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.setProperty('--layScale', e.s);
+    } else {
+      el.classList.remove('layCustom');
+      el.classList.remove('layGlobal');
+      el.style.left = ''; el.style.top = '';
+      el.style.right = ''; el.style.bottom = '';
+      el.style.removeProperty('--layScale');
+    }
+    if (def.id === 'joy'){
+      var lab = $('joyLabel');
+      if (lab){
+        if (e){
+          lab.classList.add('layCustomLabel');
+          lab.style.left = (e.x*100)+'%';
+          lab.style.top = 'calc('+(e.y*100)+'% + '+Math.round(64*e.s+4)+'px)';
+          lab.style.right = 'auto'; lab.style.bottom = 'auto';
+          lab.style.width = Math.round(128*e.s)+'px';
+        } else {
+          lab.classList.remove('layCustomLabel');
+          lab.style.left = ''; lab.style.top = '';
+          lab.style.right = ''; lab.style.bottom = ''; lab.style.width = '';
+        }
+      }
+    }
+  });
+}
+/* account switch / login / logout / boot: swap in that account's layout */
+function layoutProfileSync(){
+  var scope = layoutScopeKey();
+  if (scope !== layoutScope){ layoutScope = scope; applyBtnLayout(); }
+}
+layoutScope = layoutScopeKey();
+applyBtnLayout();
+
+/* ---- editor ---- */
+var layEdit = {}, laySel = 'fireBtn', layResetArmed = false, layBuilt = false;
+function layDef(id){
+  for (var i=0;i<LAYOUT_DEFS.length;i++) if (LAYOUT_DEFS[i].id===id) return LAYOUT_DEFS[i];
+  return LAYOUT_DEFS[0];
+}
+function layMsg(t){ var m = $('layoutMsg'); if (m) m.textContent = t || ''; }
+function layBuildPreview(){
+  if (layBuilt) return;
+  layBuilt = true;
+  var frame = $('layoutFrame'), chips = $('layoutChips');
+  /* standalone download may clone an already-built preview: rebuild clean */
+  Array.from(frame.querySelectorAll('.layBtn')).forEach(function(n){ n.remove(); });
+  chips.innerHTML = '';
+  LAYOUT_DEFS.forEach(function(def){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'layBtn' + (def.pill ? ' pill' : '');
+    b.id = 'layPrev-'+def.id;
+    b.dataset.layId = def.id;
+    b.setAttribute('aria-label', 'Move '+def.name+' — drag, or use arrow keys');
+    b.style.background = def.bg;
+    b.style.borderColor = def.bd;
+    if (def.id === 'joy') b.innerHTML = '<span class="layKnob"></span>';
+    else b.textContent = def.label;
+    frame.appendChild(b);
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = def.name;
+    chip.dataset.layId = def.id;
+    chip.setAttribute('aria-pressed', 'false');
+    chip.addEventListener('click', function(){ laySelect(def.id, true); });
+    chips.appendChild(chip);
+    layDragify(b, def);
+    b.addEventListener('keydown', function(ev){
+      var step = ev.shiftKey ? .05 : .01, st = layEdit[def.id];
+      if (!st) return;
+      if (ev.key === 'ArrowLeft') st.x = clamp(st.x-step, .03, .97);
+      else if (ev.key === 'ArrowRight') st.x = clamp(st.x+step, .03, .97);
+      else if (ev.key === 'ArrowUp') st.y = clamp(st.y-step, .04, .96);
+      else if (ev.key === 'ArrowDown') st.y = clamp(st.y+step, .04, .96);
+      else return;
+      ev.preventDefault();
+      st.custom = true;
+      laySelect(def.id, false);
+      layRenderOne(def);
+    });
+  });
+}
+function layDragify(b, def){
+  var drag = null;
+  b.addEventListener('pointerdown', function(ev){
+    ev.preventDefault();
+    laySelect(def.id, false);
+    var frame = $('layoutFrame'), r = frame.getBoundingClientRect();
+    var st = layEdit[def.id];
+    drag = { dx:(ev.clientX-r.left)/r.width - st.x,
+             dy:(ev.clientY-r.top)/r.height - st.y };
+    try{ b.setPointerCapture(ev.pointerId); }catch(e){}
+  });
+  b.addEventListener('pointermove', function(ev){
+    if (!drag) return;
+    ev.preventDefault();
+    var frame = $('layoutFrame'), r = frame.getBoundingClientRect();
+    var st = layEdit[def.id];
+    st.x = clamp((ev.clientX-r.left)/r.width - drag.dx, .03, .97);
+    st.y = clamp((ev.clientY-r.top)/r.height - drag.dy, .04, .96);
+    st.custom = true;
+    layRenderOne(def);
+  });
+  function end(){ drag = null; }
+  b.addEventListener('pointerup', end);
+  b.addEventListener('pointercancel', end);
+}
+function layRenderOne(def){
+  var b = $('layPrev-'+def.id), frame = $('layoutFrame');
+  if (!b || !frame) return;
+  var st = layEdit[def.id];
+  var fw = frame.clientWidth || 320;
+  var k = clamp(fw/844, .42, 1.1);
+  var w = Math.max(def.pill ? 56 : 34, def.w*k*st.s), h = Math.max(30, def.h*k*st.s);
+  b.style.width = w+'px'; b.style.height = h+'px';
+  /* visual only: keep the preview button fully inside the frame even
+     when its real centre hugs the screen edge (portrait) */
+  var fh = frame.clientHeight || 200;
+  var cx = clamp(st.x*fw, w/2+2, Math.max(w/2+2, fw-w/2-2));
+  var cy = clamp(st.y*fh, h/2+2, Math.max(h/2+2, fh-h/2-2));
+  b.style.left = cx+'px'; b.style.top = cy+'px';
+  b.style.fontSize = clamp(Math.min(w,h)*.24, 8, 15)+'px';
+  b.classList.toggle('sel', laySel === def.id);
+}
+function layRenderAll(){
+  var frame = $('layoutFrame');
+  if (frame){
+    /* preview matches your current orientation, capped so the whole
+       editor (slider + Save) stays reachable without hunting */
+    var ar = clamp(window.innerWidth/Math.max(1,window.innerHeight), .5, 2.16);
+    var cardW = Math.min(880, window.innerWidth*.96) - 36;
+    var w = Math.min(cardW, window.innerHeight*.42*ar);
+    frame.style.width = Math.max(240, w)+'px';
+    frame.style.height = Math.max(150, Math.max(240, w)/ar)+'px';
+  }
+  LAYOUT_DEFS.forEach(layRenderOne);
+  Array.from(document.querySelectorAll('#layoutChips button')).forEach(function(c){
+    c.setAttribute('aria-pressed', c.dataset.layId === laySel ? 'true' : 'false');
+  });
+  var def = layDef(laySel), st = layEdit[laySel];
+  $('layoutSelName').textContent = def.name + ' size';
+  $('layoutSize').value = Math.round(st.s*100);
+  $('layoutSizeVal').textContent = Math.round(st.s*100)+'%';
+}
+function laySelect(id, focusBtn){
+  laySel = id;
+  layRenderAll();
+  if (focusBtn){
+    var b = $('layPrev-'+id);
+    if (b && b.focus) b.focus({ preventScroll:true });
+  }
+}
+function laySetSize(s){
+  var st = layEdit[laySel];
+  st.s = clamp(Math.round(s*20)/20, LAYOUT_MIN_S, LAYOUT_MAX_S);
+  st.custom = true;
+  layRenderAll();
+}
+function openLayoutEditor(){
+  layoutProfileSync();
+  layBuildPreview();
+  layEdit = {};
+  LAYOUT_DEFS.forEach(function(def){
+    var saved = layoutSaved[def.id];
+    var base = saved || layoutDefaultPos(def);
+    layEdit[def.id] = { x:base.x, y:base.y, s:base.s, custom:!!saved };
+  });
+  layResetArmed = false;
+  $('layoutResetBtn').textContent = '↺ Reset Default';
+  var cur = null;
+  try{ cur = acctCurrent(); }catch(e){}
+  $('layoutScopeNote').textContent = 'Saved for ' + (cur ? cur.name : 'Guest') +
+    ' on this device — switching accounts swaps layouts. Buttons you never move keep their classic spot' +
+    (touchSettings.lefty ? ' (left-handed mirror shown)' : '') + '.';
+  layMsg('');
+  $('layoutOverlay').classList.remove('hidden');
+  layRenderAll();
+  /* frame size settles after the overlay paints */
+  if (window.requestAnimationFrame) requestAnimationFrame(layRenderAll);
+}
+function closeLayoutEditor(){
+  $('layoutOverlay').classList.add('hidden');
+}
+function saveLayoutEditor(){
+  var entries = {};
+  LAYOUT_DEFS.forEach(function(def){
+    var st = layEdit[def.id];
+    if (st.custom) entries[def.id] = { x:+st.x.toFixed(4), y:+st.y.toFixed(4), s:+st.s.toFixed(2) };
+  });
+  try{
+    if (window.localStorage){
+      var map = layoutLoadMap();
+      if (Object.keys(entries).length) map[layoutScope] = entries;
+      else delete map[layoutScope];
+      window.localStorage.setItem(LAYOUT_KEY, JSON.stringify(map));
+    }
+  }catch(e){}
+  applyBtnLayout();
+  layMsg('Saved ✓ Your layout applies in-match on touch devices. Close when ready, bestie.');
+}
+function resetLayoutEditor(){
+  if (!layResetArmed){
+    layResetArmed = true;
+    $('layoutResetBtn').textContent = '⚠ Tap again to reset';
+    layMsg('Reset puts every button back to its classic spot for this account.');
+    return;
+  }
+  layResetArmed = false;
+  $('layoutResetBtn').textContent = '↺ Reset Default';
+  try{
+    if (window.localStorage){
+      var map = layoutLoadMap();
+      delete map[layoutScope];
+      window.localStorage.setItem(LAYOUT_KEY, JSON.stringify(map));
+    }
+  }catch(e){}
+  applyBtnLayout();
+  LAYOUT_DEFS.forEach(function(def){
+    var base = layoutDefaultPos(def);
+    layEdit[def.id] = { x:base.x, y:base.y, s:1, custom:false };
+  });
+  layRenderAll();
+  layMsg('Default layout restored ✓ Classic spots are back in-match too.');
+}
+['layoutOpenBtn','layoutOpenBtn2'].forEach(function(id){
+  var b = $(id);
+  if (b) b.addEventListener('click', function(){
+    try{ ensureAudio(); sfx.click(); }catch(e){}
+    openLayoutEditor();
+  });
+});
+$('layoutCloseBtn').addEventListener('click', closeLayoutEditor);
+$('layoutSaveBtn').addEventListener('click', saveLayoutEditor);
+$('layoutResetBtn').addEventListener('click', resetLayoutEditor);
+$('layoutSize').addEventListener('input', function(){ laySetSize(+this.value/100); });
+$('layoutMinusBtn').addEventListener('click', function(){ laySetSize(layEdit[laySel].s - .1); });
+$('layoutPlusBtn').addEventListener('click', function(){ laySetSize(layEdit[laySel].s + .1); });
+$('layoutOverlay').addEventListener('click', function(e){
+  if (e.target === $('layoutOverlay')) closeLayoutEditor();
+});
+window.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !$('layoutOverlay').classList.contains('hidden')){
+    e.stopPropagation();
+    closeLayoutEditor();
+  }
+}, true);
+window.addEventListener('resize', function(){
+  if (!$('layoutOverlay').classList.contains('hidden')) layRenderAll();
+});
 /* haptics: guarded so iOS Safari / embeds without the API never error */
 function haptic(pattern){
   if (!touchSettings.haptics) return;
@@ -3255,8 +3862,11 @@ function sizeLabel(player){
   player.labelSprite.scale.set(large?4.9:3.6, large?1.68:1.24, 1);
   player.labelSprite.position.y = large?3.3:3.0;
 }
-/* ================= performance (v4.0 Performance Pack) =================
-   Local-only rendering quality: Auto / High / Medium / Low plus a
+/* ================= performance (v4.0, menu selector v8.8) =================
+   Local-only rendering quality: Auto / High / Balanced / Performance
+   (internal values stay auto/high/medium/low, so a saved Medium/Low
+   choice carries over as Balanced/Performance with identical
+   rendering) plus a
    Battery Saver override. Nothing here is sent over the network, so
    older clients join exactly as before, and no gameplay value (bot
    difficulty/damage/reaction, aim assist, spawn protection, weapon
@@ -3269,8 +3879,8 @@ var PERF_KEY = 'blaster67.perfSettings.v1';
 var PERF_LEVELS = ['low','medium','high'];
 var PERF_PROFILES = {
   high:   { label:'High',   pr:2,   shadow:1024, shadows:true,  fogNear:80, fogFar:190, camFar:300, tracerCap:42, particleMul:1,    flashCap:8, labelMs:0,   dmgMs:0 },
-  medium: { label:'Medium', pr:1.5, shadow:512,  shadows:true,  fogNear:65, fogFar:160, camFar:240, tracerCap:28, particleMul:0.65, flashCap:6, labelMs:120, dmgMs:90 },
-  low:    { label:'Low',    pr:1,   shadow:0,    shadows:false, fogNear:45, fogFar:115, camFar:170, tracerCap:16, particleMul:0.4,  flashCap:4, labelMs:300, dmgMs:180 }
+  medium: { label:'Balanced', pr:1.5, shadow:512,  shadows:true,  fogNear:65, fogFar:160, camFar:240, tracerCap:28, particleMul:0.65, flashCap:6, labelMs:120, dmgMs:90 },
+  low:    { label:'Performance',    pr:1,   shadow:0,    shadows:false, fogNear:45, fogFar:115, camFar:170, tracerCap:16, particleMul:0.4,  flashCap:4, labelMs:300, dmgMs:180 }
 };
 (function loadPerfSettings(){
   try{
@@ -3304,7 +3914,7 @@ function perfNoteText(){
     perfPixelRatio().toFixed(2).replace(/\.?0+$/,'')+' · '+
     (prof.shadows ? 'shadows '+prof.shadow : 'shadows off')+'. ';
   if (perfSettings.battery)
-    return base+'Battery Saver is on: Low quality + 30 FPS cap, whatever Quality says. Turn it off to hand control back.';
+    return base+'Battery Saver is on: Performance quality + 30 FPS cap, whatever Graphics Quality says. Turn it off to hand control back.';
   if (perfSettings.quality==='auto')
     return base+'Auto steps down if FPS stays under 45 and back up over 57, with a cooldown so it never flip-flops mid-fight.';
   return base+'Fixed quality — Auto would adjust this by itself if FPS drops.';
@@ -3322,7 +3932,7 @@ function applyQuality(){
     }
   }
   if (typeof sun !== 'undefined' && sun){
-    /* castShadow toggle: no shadow pass on Low, and no material
+    /* castShadow toggle: no shadow pass on Performance, and no material
        recompile hitch when switching live mid-match */
     sun.castShadow = prof.shadows;
     if (prof.shadows && sun.shadow.mapSize.x !== prof.shadow){
@@ -8997,7 +9607,7 @@ function accountXpEvent(ev){
 }
 function acctEndXpText(){
   var cur = acctCurrent();
-  if (!cur) return 'Log in (\uD83D\uDC64 Account in the menu) to earn XP: +10 per KO, +25 for finishing, +50 win bonus. Guests earn no account XP.';
+  if (!cur) return 'Log in on the account screen to earn XP: +10 per KO, +25 for finishing, +50 win bonus.';
   var prog = acctXpProgress(cur.xp);
   if (!acctLastMatchXp)
     return '\u2605 +' + acctMatchKoXp + ' XP from KOs so far \u00B7 Level ' + prog.level +
@@ -9539,13 +10149,13 @@ function renderDaily(){
       noteEl.innerHTML = '\u2713 All 3 done \u2014 <b>+' + DAILY_BONUS_XP +
         ' XP daily bonus claimed</b> for today. Fresh challenges at local midnight.';
     else if (doneCount === 3 && !cur)
-      noteEl.innerHTML = 'All 3 done, nice! <b>Log in (Account above)</b> and finish ' +
+      noteEl.innerHTML = 'All 3 done, nice! <b>Log in via 👤 ACCOUNT on the main menu</b> and finish ' +
         'them on your account to earn the <b>+' + DAILY_BONUS_XP +
         ' XP daily bonus</b> \u2014 guests earn no XP.';
     else if (!cur)
       noteEl.innerHTML = 'Finish all 3 for a <b>+' + DAILY_BONUS_XP +
         ' XP daily bonus</b> (once per day). You are playing as <b>Guest</b> \u2014 ' +
-        'progress tracks here, but <b>log in (Account above) to earn the XP</b>. ' +
+        'progress tracks here, but <b>log in via 👤 ACCOUNT on the main menu to earn the XP</b>. ' +
         'Saved on this device only.';
     else
       noteEl.innerHTML = 'Finish all 3 for a <b>+' + DAILY_BONUS_XP +
@@ -9616,6 +10226,149 @@ function acctHashEq(a, b){
   for (var i=0;i<a.length;i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+/* ---- v8.9 account gate (Han's idea): the game opens on the account
+   screen and the start menu only shows after logging in. A remembered
+   account (existing stay-logged-in session, currentId on this device)
+   gets a big Continue button — no PIN re-entry, exactly the existing
+   session rule; switching accounts still asks for that PIN. Raw PIN
+   is never stored or sent; the salted hash is unchanged. ---- */
+var gatePassed = false;
+function syncGate(){
+  if (typeof mode !== 'undefined' && mode !== 'menu') return;
+  var gate = $('gateOverlay'), menu = $('menuOverlay');
+  if (!gate || !menu) return;
+  gate.classList.toggle('hidden', gatePassed);
+  menu.classList.toggle('hidden', !gatePassed);
+}
+function gateEnter(){ gatePassed = true; syncGate();
+  if (typeof showMenuScreen === 'function') showMenuScreen('home'); } /* v9.0 */
+function gateExit(){ gatePassed = false; syncGate(); }
+/* ---- v9.0 main menu redesign (Han's idea): the start menu is four
+   big entries (PLAY / ACCOUNT / SETTINGS / HOW TO PLAY) plus small
+   Update list + Google Sites links. Existing menu blocks are MOVED
+   (same nodes, same ids, same listeners) into sub-screens — nothing
+   is removed or rewired, so quick play, room codes, accounts,
+   settings and help all work exactly as before. Menu-only: zero
+   protocol/gameplay change, bots untouched (never easier). ---- */
+var MENU_SCREENS = { home:'menuHome', play:'screenPlay', account:'screenAccount',
+  settings:'screenSettings', how:'screenHow', more:'screenMore' };
+function showMenuScreen(name){
+  if (!MENU_SCREENS[name]) name = 'home';
+  Object.keys(MENU_SCREENS).forEach(function(k){
+    var el = $(MENU_SCREENS[k]);
+    if (el) el.classList.toggle('hidden', k !== name);
+  });
+  if (name === 'home'){
+    var who = $('homeWho'), nameEl = $('acctWhoName');
+    if (who) who.textContent = (nameEl && nameEl.textContent &&
+      nameEl.textContent !== 'Not logged in')
+      ? '\uD83D\uDC64 ' + nameEl.textContent : '';
+  }
+  if (name === 'account'){
+    /* profile/stats/export/log-out ready-expanded, toggle still works */
+    var panel = $('acctPanel'), toggle = $('acctToggleBtn');
+    if (panel) panel.classList.remove('hidden');
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+  }
+  if (name === 'how'){ var hd = $('howDetails'); if (hd) hd.open = true; }
+  var card = document.querySelector('#menuOverlay .card');
+  if (card) card.scrollTop = 0;
+  var screen = $(MENU_SCREENS[name]);
+  var back = screen ? screen.querySelector('[data-menu-back]') : null;
+  if (back && back.focus) { try { back.focus({ preventScroll:true }); } catch(e){} }
+}
+(function menuScreensInit(){
+  var card = document.querySelector('#menuOverlay .card');
+  if (!card || !$('menuHome')) return;
+  function moveRange(startId, endId, destId, inclusiveEnd){
+    var start = $(startId), dest = $(destId);
+    if (!start || !dest || dest.contains(start)) return;
+    var nodes = [], node = start;
+    while (node){
+      var next = node.nextElementSibling;
+      if (endId && node.id === endId){
+        if (inclusiveEnd) nodes.push(node);
+        break;
+      }
+      nodes.push(node);
+      node = next;
+    }
+    nodes.forEach(function(n){ dest.appendChild(n); });
+  }
+  function moveOne(id, destId){
+    var el = $(id), dest = $(destId);
+    if (el && dest && !dest.contains(el)) dest.appendChild(el);
+  }
+  /* PLAY: quick play, rooms, map/mode/bots, daily, loadout, status */
+  moveRange('quickPlayBtn', 'quickChip', 'playBody', true);
+  moveRange('createBtn', 'menuSettingsBtn', 'playBody', false);
+  moveOne('dailyBox', 'playBody');
+  moveOne('menuStatus', 'playBody');
+  (function(){ /* name/colour/finish/charm/presets: label..presetNote */
+    var dest = $('playBody'), nameIn = $('nameInput');
+    if (!dest || !nameIn || dest.contains(nameIn)) return;
+    var start = nameIn.previousElementSibling, nodes = [], node = start;
+    while (node){
+      var next = node.nextElementSibling;
+      nodes.push(node);
+      if (node.id === 'presetNote') break;
+      node = next;
+    }
+    nodes.forEach(function(n){ dest.appendChild(n); });
+  })();
+  moveOne('menuBests', 'playBody');
+  /* ACCOUNT: profile card (+history) and achievements */
+  moveOne('acctBox', 'accountBody');
+  moveOne('achDetails', 'accountBody');
+  /* SETTINGS (v9.1 cleanup, Han's idea): the All Settings button on
+     top, then the existing menu setting boxes (same nodes, same ids,
+     same listeners, same saved keys) grouped into Game / Controls /
+     Audio / Display sections. Map/mode/bots stay in PLAY and
+     achievements stay in ACCOUNT — their old \u2699 Settings duplicates
+     are gone. Idempotent for the standalone download, whose DOM is
+     cloned already-grouped: re-appending in the same order is a no-op. */
+  moveRange('menuSettingsBtn', 'menuWeaponsBtn', 'settingsBody', false);
+  moveOne('menuSettingsBtn', 'settingsAllWrap');
+  [['dmgBox','setSecGame'],
+   ['sensBox','setSecControls'], ['leftyBox','setSecControls'],
+   ['soundBox','setSecAudio'],
+   ['fovBox','setSecDisplay'], ['gfxBox','setSecDisplay']].forEach(function(pair){
+    var box = document.querySelector('#settingsBody .' + pair[0]);
+    var dest = $(pair[1]);
+    if (!box || !dest) return;
+    var lab = box.previousElementSibling;
+    if (lab && lab.tagName === 'LABEL') dest.appendChild(lab);
+    dest.appendChild(box);
+  });
+  /* HOW TO PLAY: weapons guide, map/mode intro, full help text */
+  moveOne('menuWeaponsBtn', 'howBody');
+  moveOne('menuTag', 'howBody');
+  moveOne('howDetails', 'howBody');
+  /* MORE: update list + Google Sites / standalone */
+  moveOne('updatesDetails', 'moreBody');
+  moveOne('sitesDetails', 'moreBody');
+  function go(name){ return function(){ ensureAudio(); sfx.click(); showMenuScreen(name); }; }
+  $('navPlayBtn').addEventListener('click', go('play'));
+  $('navAccountBtn').addEventListener('click', go('account'));
+  $('navSettingsBtn').addEventListener('click', go('settings'));
+  $('navHowBtn').addEventListener('click', go('how'));
+  $('navUpdatesBtn').addEventListener('click', function(){
+    ensureAudio(); sfx.click(); showMenuScreen('more');
+    var u = $('updatesDetails'), s2 = $('sitesDetails');
+    if (u) u.open = true; if (s2) s2.open = false;
+  });
+  $('navSitesBtn').addEventListener('click', function(){
+    ensureAudio(); sfx.click(); showMenuScreen('more');
+    var u = $('updatesDetails'), s2 = $('sitesDetails');
+    if (s2) s2.open = true; if (u) u.open = false;
+    if (s2 && s2.scrollIntoView) s2.scrollIntoView();
+  });
+  Array.from(document.querySelectorAll('[data-menu-back]')).forEach(function(b){
+    b.addEventListener('click', go('home'));
+  });
+  showMenuScreen('home');
+})();
+
 /* ---- profile swap: name / colour / bests / achievements ---- */
 function acctSwitchTo(acct){
   var cur = acctCurrent();
@@ -9630,7 +10383,7 @@ function acctSwitchTo(acct){
     if (nameIn){
       nameIn.value = acct.name;
       nameIn.disabled = true;
-      nameIn.title = 'Logged in — your account name. Log out to play as a guest name.';
+      nameIn.title = 'Logged in — your account name. Log out to switch accounts.';
     }
   } else {
     personalBests = acctGuestBests();
@@ -9668,10 +10421,29 @@ function renderAccountUI(){
   if (typeof renderCharmPicker === 'function') renderCharmPicker();     /* v7.8: charm follows too */
   if (typeof histRender === 'function') histRender();   /* v7.6: history follows the active profile */
   if (typeof crossProfileSync === 'function') crossProfileSync();   /* v7.7: crosshair follows too */
+  if (typeof layoutProfileSync === 'function') layoutProfileSync();   /* v9.2: button layout follows too */
   if (typeof renderPresetSlots === 'function') renderPresetSlots();   /* v7.9: presets follow too */
   if (typeof renderProfileThemePicker === 'function') renderProfileThemePicker();   /* v8.0: theme follows too */
   if (typeof renderTrophyShelf === 'function') renderTrophyShelf();   /* v8.1: shelf follows too */
   var cur = acctCurrent();
+  /* v8.9 gate: Continue for the remembered account, honest sub-line */
+  var gBtn = $('gateContinueBtn'), gSub = $('gateSub');
+  if (gBtn){
+    gBtn.classList.toggle('hidden', !cur);
+    if (cur){
+      $('gateContinueName').textContent = '\u25B6 Continue as ' + cur.name;
+      $('gateContinueSub').textContent = cur.icon + ' Level ' +
+        acctLevelForXp(cur.xp) +
+        (acctTitleNameFor(cur) ? ' \u00B7 ' + acctTitleNameFor(cur) : '') +
+        ' \u00B7 ' + cur.xp + ' XP — tap to open the start menu';
+    }
+  }
+  if (gSub) gSub.textContent = cur
+    ? 'Welcome back, ' + cur.name + ' — tap Continue, or log in as someone else below.'
+    : (acctStore.accounts.length
+        ? 'Log in to open the start menu, bestie — tap your account, enter your PIN.'
+        : 'Create your account to open the start menu — ten seconds, fr.');
+  syncGate();
   var avatar = $('acctAvatar'), who = $('acctWhoName'), sub = $('acctWhoSub');
   if (!avatar || !who || !sub) return;
   if (cur){
@@ -9686,8 +10458,8 @@ function renderAccountUI(){
   } else {
     avatar.textContent = '?';
     avatar.style.background = 'rgba(255,255,255,.14)';
-    who.textContent = 'Playing as Guest';
-    sub.textContent = 'Guest play works as before — log in to earn XP (+10/KO, +25 finish, +50 win) and unlock player titles (Rookie → 67 Legend) and weapon finishes (Gold/Neon/67 Purple).';   /* v7.0/v7.1 */
+    who.textContent = 'Not logged in';
+    sub.textContent = 'Log in on the account screen to play and earn XP (+10/KO, +25 finish, +50 win) and unlock player titles (Rookie → 67 Legend) and weapon finishes (Gold/Neon/67 Purple).';   /* v7.0/v7.1, v8.9 gate */
   }
   var prof = $('acctProfile');
   if (prof){
@@ -9810,7 +10582,10 @@ function renderAccountUI(){
       row.addEventListener('click', function(){
         $('acctUser').value = a.name;
         $('acctPin').value = '';
-        if (cur && a.id===cur.id) acctMsg('You are already logged in as ' + a.name + '.');
+        if (cur && a.id===cur.id){
+          if (!gatePassed){ sfx.click(); gateEnter(); }
+          else acctMsg('You are already logged in as ' + a.name + '.');
+        }
         else {
           acctMsg('Enter ' + a.name + "'s PIN, then tap Log in to switch.");
           $('acctPin').focus();
@@ -9877,7 +10652,7 @@ function acctCreate(){
     $('acctPin').value = '';
     acctMsg('Account created — welcome, ' + acct.name + '! You are logged in on this device.' +
       (first ? ' Your existing guest bests & achievements were copied into this account (guest copy kept).' : ''));
-    sfx.click();
+    sfx.click(); gateEnter();   /* v8.9: straight to the start menu */
   }).catch(function(){
     acctMsg('Could not create the account on this device — try again.', true);
   }).then(function(){ acctSetBusy(false); });
@@ -9893,6 +10668,7 @@ function acctLogin(){
   }
   if (acctCurrent() && acctCurrent().id===acct.id){
     acctMsg('You are already logged in as ' + acct.name + '.');
+    if (!gatePassed) gateEnter();   /* v8.9 */
     return;
   }
   acctCaptureGuest();
@@ -9907,7 +10683,7 @@ function acctLogin(){
     acctSwitchTo(acct);
     $('acctPin').value = '';
     acctMsg('Welcome back, ' + acct.name + '! Logged in on this device.');
-    sfx.click();
+    sfx.click(); gateEnter();   /* v8.9 */
   }).catch(function(){
     acctMsg('This browser context cannot verify that PIN hash — try the hosted version or a normal browser tab.', true);
   }).then(function(){ acctSetBusy(false); });
@@ -10090,7 +10866,7 @@ function acctImportCreate(data, finalName, pin){
     acctTransferMsg('Imported ' + finalName + ' (Level ' + acct.level + ' \u00B7 ' +
       acct.xp + ' XP) as a new account on this device — you are logged in with the ' +
       'fresh PIN you just set. The code itself had no PIN in it.');
-    sfx.click();
+    sfx.click(); gateEnter();   /* v8.9 */
   }).catch(function(){
     acctTransferMsg('Could not create the imported account on this device — try again.', true);
   }).then(function(){ acctSetBusy(false); });
@@ -10209,9 +10985,13 @@ function acctCopyExport(){
     var cur = acctCurrent();
     acctSwitchTo(null);
     $('acctPin').value = '';
-    acctMsg(cur ? 'Logged out of ' + cur.name + ' — playing as guest. Guest bests & achievements are back.'
-                : 'Playing as guest.');
-    sfx.click();
+    acctMsg(cur ? 'Logged out of ' + cur.name + ' — log in or create an account to play.'
+                : 'Log in or create an account to play.');
+    sfx.click(); gateExit();   /* v8.9: back to the account screen */
+  });
+  $('gateContinueBtn').addEventListener('click', function(){   /* v8.9 */
+    if (!acctCurrent()) return;
+    sfx.click(); gateEnter();
   });
   var delBtn = $('acctDeleteBtn'), delArmed = false, delTimer = 0;
   delBtn.addEventListener('click', function(){
@@ -10232,8 +11012,8 @@ function acctCopyExport(){
     acctStore.currentId = null;
     acctSwitchTo(null);
     $('acctUser').value = ''; $('acctPin').value = '';
-    acctMsg('Account ' + cur.name + ' deleted from this device. Playing as guest.');
-    sfx.click();
+    acctMsg('Account ' + cur.name + ' deleted from this device. Log in or create an account to play.');
+    sfx.click(); gateExit();   /* v8.9 */
   });
   /* v6.5 export/import wiring */
   $('acctExportBtn').addEventListener('click', acctExportGenerate);
@@ -10257,10 +11037,12 @@ function acctCopyExport(){
   $('acctUser').addEventListener('keydown', function(e){
     if (e.key==='Enter'){ e.preventDefault(); $('acctPin').focus(); }
   });
-  /* restore the logged-in account (stays logged in on this device) */
+  /* restore the logged-in account (stays logged in on this device);
+     v8.9: the gate still shows first — Continue opens the menu */
   var cur = acctCurrent();
   if (cur) acctSwitchTo(cur); else renderAccountUI();
   acctBooted = true;
+  syncGate();
 })();
 
 /* ================= match flow ================= */
@@ -14409,6 +15191,8 @@ function backToMenu(){
   if (typeof acctXpToMenu === 'function') acctXpToMenu();   /* v6.2 */
   if (typeof renderAccountUI === 'function') renderAccountUI();   /* v6.2: profile shows fresh XP */
   $('menuOverlay').classList.remove('hidden');
+  if (typeof syncGate === 'function') syncGate();   /* v8.9: gate if logged out */
+  if (typeof showMenuScreen === 'function') showMenuScreen('home');   /* v9.0 */
   resize();
   $('toasts').innerHTML='';
   $('crosshair').style.display='none';
@@ -14593,7 +15377,7 @@ function markTouch(){
 }
 function inGameInput(){ return mode!=='menu' && phase==='playing' && !settingsOpen && !chatOpen && !quickOpen && !emoteOpen; }
 function isUiTarget(t){
-  return !!(t && t.closest && t.closest('button,input,textarea,select,a,summary,.card,#netBanner,#playerList,#copyBox,#settingsOverlay,#chatWrap,#radarWrap,#scoreboard,#statsPanel,#emotePanel'));
+  return !!(t && t.closest && t.closest('button,input,textarea,select,a,summary,.card,#netBanner,#copyBox,#settingsOverlay,#chatPanel,#quickPanel,#emotePanel'));   /* v8.9: display-only HUD (players/score/radar/stats/chat feed) is NOT UI — drags on it move/look */
 }
 /* v3.3: touch look speed from settings; fine-aim slows it while FIRE is held.
    Applied directly to each drag delta — no smoothing, so aim never feels floaty. */
@@ -14612,6 +15396,7 @@ function joyHome(){
   el.classList.remove('active');
   $('joyLabel').style.opacity='';
   setJoyKnob(0,0);
+  if (typeof applyBtnLayout === 'function') applyBtnLayout();   /* v9.2: custom joystick home */
 }
 function applyJoy(dx,dy){
   var max = Math.max(30, $('joy').offsetWidth/2 - 20);
@@ -14632,8 +15417,13 @@ function startJoy(id,src,x,y,floating){
   if (floating){
     cx = clamp(x, half+4, window.innerWidth-half-4);
     cy = clamp(y, half+4, window.innerHeight-half-4);
-    el.style.left = (cx-half)+'px';
-    el.style.top = (cy-half)+'px';
+    if (el.classList.contains('layCustom')){   /* v9.2: centre-anchored */
+      el.style.left = cx+'px';
+      el.style.top = cy+'px';
+    } else {
+      el.style.left = (cx-half)+'px';
+      el.style.top = (cy-half)+'px';
+    }
     el.style.bottom = 'auto';
     $('joyLabel').style.opacity = '0';
   }
@@ -15117,15 +15907,13 @@ function syncBotUI(){
     var diffOpts = BOT_DIFF_KEYS.map(function(k){
       return { value:k, label:BOT_DIFF[k].label };
     });
-    buildBotSeg($('botFillSeg'), fillOpts, onBotFillPicked);
-    buildBotSeg($('botFillSeg2'), fillOpts, onBotFillPicked);
+    buildBotSeg($('botFillSeg'), fillOpts, onBotFillPicked);   /* v9.1: PLAY only */
     buildBotSeg($('botDiffSeg'), diffOpts, onBotDiffPicked);
-    buildBotSeg($('botDiffSeg2'), diffOpts, onBotDiffPicked);
   }
   var guest = mode==='guest';
   var fill = guest ? roomBotFill : botSettings.fill;
   var diff = guest ? (roomBotDiff || botSettings.diff) : botSettings.diff;
-  [['botFillSeg',fill],['botFillSeg2',fill],['botDiffSeg',diff],['botDiffSeg2',diff]]
+  [['botFillSeg',fill],['botDiffSeg',diff]]   /* v9.1: no Settings duplicate */
   .forEach(function(pair){
     Array.from($(pair[0]).children).forEach(function(b){
       b.setAttribute('aria-pressed', String(pair[1])===b.dataset.value ? 'true' : 'false');
@@ -15139,8 +15927,7 @@ function syncBotUI(){
   else if (mode==='host') note = "You're hosting — bot changes apply to the whole room right away. Bots leave as real players join and backfill when they drop.";
   else if (mode==='solo') note = 'Bot changes apply right away.';
   else note = 'Applies to solo and rooms you host. Bots leave as real players join and backfill when they drop — never over the cap.';
-  $('botNote').textContent = note;
-  $('botNote2').textContent = note;
+  $('botNote').textContent = note;   /* v9.1: PLAY only */
   var soloSize = SIZE_NAMES[tierForCount(Math.max(1, botSettings.fill || 0))];
   $('soloBtn').textContent = matchSettings.mode==='tdm'
     ? (botSettings.fill>0
@@ -15217,12 +16004,11 @@ function syncModeUI(){
     modeSegBuilt = true;
     var opts = [{ value:'ffa', label:'Free-for-All' },
                 { value:'tdm', label:'Team Deathmatch' }];
-    buildBotSeg($('modeSeg'), opts, onModePicked);
-    buildBotSeg($('modeSeg2'), opts, onModePicked);
+    buildBotSeg($('modeSeg'), opts, onModePicked);   /* v9.1: PLAY only */
   }
   var guest = mode==='guest';
   var cur = guest ? roomMatchMode : matchSettings.mode;
-  ['modeSeg','modeSeg2'].forEach(function(id){
+  ['modeSeg'].forEach(function(id){   /* v9.1: no Settings duplicate */
     Array.from($(id).children).forEach(function(b){
       b.setAttribute('aria-pressed', cur===b.dataset.value ? 'true' : 'false');
       b.disabled = guest;
@@ -15236,14 +16022,14 @@ function syncModeUI(){
   else if (mode==='host') note = "You're hosting — mode changes apply to the whole room right away. Teams auto-balance; friendly fire is off in Team Deathmatch.";
   else if (mode==='solo') note = 'Mode changes apply right away. Team Deathmatch fills both teams with bots (bot fill permitting) — you start on ▲ RED.';
   else note = 'Applies to solo and rooms you host. Team Deathmatch = ▲ Red vs ● Blue, auto-balanced, friendly fire off, first team to 10 KOs. Teammates show ALLY; shots through them show a shield marker, no damage.';
-  $('modeNote').textContent = note;
-  $('modeNote2').textContent = note;
+  $('modeNote').textContent = note;   /* v9.1: PLAY only */
   syncBotUI();   /* solo button label mentions the mode */
 }
 syncModeUI();
 
 /* ================= map select UI (v4.3) =================
-   Same selector in the menu and the \u2699 panel. Guests see the host's
+   Selector on the PLAY screen (v9.1: Settings duplicate removed).
+   Guests see the host's
    map, disabled. Host/solo picks apply at the next match start (the
    menu preview swaps instantly so you can see what you picked). */
 var mapSegBuilt = false;
@@ -15428,12 +16214,11 @@ function syncMapUI(){
     var opts = MAP_IDS.map(function(id){ return { value:id, label:MAP_NAMES[id] }; });
     /* children check: syncBotUI may call us before mapSegBuilt's
        declaration line runs, which would otherwise build twice */
-    if (!$('mapSeg').children.length) buildBotSeg($('mapSeg'), opts, onMapPicked);
-    if (!$('mapSeg2').children.length) buildBotSeg($('mapSeg2'), opts, onMapPicked);
+    if (!$('mapSeg').children.length) buildBotSeg($('mapSeg'), opts, onMapPicked);   /* v9.1: PLAY only */
   }
   var guest = mode==='guest';
   var cur = guest ? roomMapId : mapSettings.map;
-  ['mapSeg','mapSeg2'].forEach(function(id){
+  ['mapSeg'].forEach(function(id){   /* v9.1: no Settings duplicate */
     var box = $(id); if (!box) return;
     Array.from(box.children).forEach(function(b){
       b.setAttribute('aria-pressed', cur===b.dataset.value ? 'true' : 'false');
@@ -15450,8 +16235,7 @@ function syncMapUI(){
   else if (mode==='host') note = "You're hosting — pick a map and it applies next match for the whole room (never mid-fight). 67 Yards = Long/Mid/Short; Cargo Docks = Crane Lane / Container Yard / Dockside; Rooftop Rows = Ridge Lane / Arcade / Alley.";
   else if (mode==='solo') note = 'Pick a map and it applies next match (never mid-fight). 67 Yards = Long/Mid/Short; Cargo Docks = Crane Lane / Container Yard / Dockside; Rooftop Rows = Ridge Lane / Arcade / Alley.';
   else note = 'Applies to solo and rooms you host, and saves on your device. 67 Yards = Long/Mid/Short town lanes; Cargo Docks = Crane Lane, Container Yard + Customs House, Dockside; Rooftop Rows = Ridge Lane, Arcade + Clock House, Alley. The menu preview above is the map you picked.';
-  var n1 = $('mapNote'); if (n1) n1.textContent = note;
-  var n2 = $('mapNote2'); if (n2) n2.textContent = note;
+  var n1 = $('mapNote'); if (n1) n1.textContent = note;   /* v9.1: PLAY only */
   /* v4.4: map + size that will apply, by fighter count */
   var sizeNote;
   if (guest){
@@ -15472,8 +16256,7 @@ function syncMapUI(){
       SIZE_NAMES[pred]+' will apply ('+
       Math.max(1, botSettings.fill || 0)+' fighters): Compact shutters the far outer-lane sections, Standard is the complete map, Expanded opens the north + south flank annexes.';
   }
-  var sn1 = $('mapSizeNote'); if (sn1) sn1.textContent = sizeNote;
-  var sn2 = $('mapSizeNote2'); if (sn2) sn2.textContent = sizeNote;
+  var sn1 = $('mapSizeNote'); if (sn1) sn1.textContent = sizeNote;   /* v9.1: PLAY only */
 }
 syncMapUI();
 
@@ -15519,7 +16302,7 @@ var A11Y_HUD_OPTS = [[0.85,'Compact'],[1,'Normal'],[1.15,'Large'],[1.3,'XL']];  
 var A11Y_CHAT_OPTS = [['normal','Normal'],['large','Large'],['xl','XL']];
 var A11Y_NAME_OPTS = [['normal','Normal'],['large','Large']];
 function buildA11ySeg(id, opts, get, set){
-  var box = $(id); if (!box || box.children.length) return;
+  var box = $(id); if (!box || !opts || box.children.length) return;   /* v8.9: boot login can reach here before A11Y_*_OPTS exist */
   opts.forEach(function(o){
     var b = document.createElement('button');
     b.type='button'; b.textContent=o[1]; b.setAttribute('data-val', o[0]);
@@ -15536,7 +16319,7 @@ function syncA11yUI(){
   buildA11ySeg('a11yNameSeg', A11Y_NAME_OPTS, function(){return a11ySettings.nameplate;},
     function(v){ a11ySettings.nameplate=v; });
   ['a11yHudSeg','a11yChatSeg','a11yNameSeg'].forEach(function(id){
-    var box=$(id); if (!box) return;
+    var box=$(id); if (!box || !box._get) return;   /* v8.9: not built yet on early boot call */
     Array.from(box.children).forEach(function(b){
       b.setAttribute('aria-pressed', String(b.getAttribute('data-val'))===String(box._get()) ? 'true':'false');
     });
@@ -15573,30 +16356,34 @@ function syncA11yUI(){
   var dd2=$('a11yDmgDir'); if (dd2) dd2.checked=a11ySettings.dmgDir;
 }
 function a11yChanged(){ saveA11ySettings(); applyA11ySettings(); }
-/* v4.0 performance settings UI */
-var PERF_QUALITY_OPTS = [['auto','Auto'],['high','High'],['medium','Medium'],['low','Low']];
+/* v4.0 performance settings UI; v8.8: menu + ⚙ Settings selectors
+   share the one saved setting (Balanced = medium, Performance = low) */
+var PERF_QUALITY_OPTS = [['auto','Auto'],['high','High'],['medium','Balanced'],['low','Performance']];
 function syncPerfUI(){
-  var box = $('perfQualitySeg'); if (!box) return;
-  if (!box.children.length){
-    PERF_QUALITY_OPTS.forEach(function(o){
-      var b = document.createElement('button');
-      b.type='button'; b.textContent=o[1]; b.setAttribute('data-val', o[0]);
-      b.addEventListener('click', function(){
-        perfSettings.quality = o[0]; savePerfSettings();
-        perfLastChangeAt = performance.now();
-        perfIgnoreUntil = performance.now()+1200;
-        perfLowSince = perfHighSince = 0;
-        applyQuality(); sfx.click();
+  ['perfQualitySeg','menuPerfQualitySeg'].forEach(function(id){
+    var box = $(id); if (!box) return;
+    if (!box.children.length){
+      PERF_QUALITY_OPTS.forEach(function(o){
+        var b = document.createElement('button');
+        b.type='button'; b.textContent=o[1]; b.setAttribute('data-val', o[0]);
+        b.addEventListener('click', function(){
+          perfSettings.quality = o[0]; savePerfSettings();
+          perfLastChangeAt = performance.now();
+          perfIgnoreUntil = performance.now()+1200;
+          perfLowSince = perfHighSince = 0;
+          applyQuality(); sfx.click();
+        });
+        box.appendChild(b);
       });
-      box.appendChild(b);
+    }
+    Array.from(box.children).forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-val')===perfSettings.quality ? 'true':'false');
     });
-  }
-  Array.from(box.children).forEach(function(b){
-    b.setAttribute('aria-pressed', b.getAttribute('data-val')===perfSettings.quality ? 'true':'false');
   });
   var bat = $('setBattery'); if (bat) bat.checked = perfSettings.battery;
   var sf = $('setShowFps'); if (sf) sf.checked = perfSettings.showFps;
   var note = $('perfNote'); if (note) note.textContent = perfNoteText();
+  var mnote = $('menuPerfNote'); if (mnote) mnote.textContent = perfNoteText();   /* v8.8 */
 }
 function syncSettingsUI(){
   syncAudioUI();
@@ -15820,6 +16607,16 @@ $('setBattery').addEventListener('change', function(){
   perfLowSince = perfHighSince = 0;
   applyQuality();
 });
+$('menuPerfResetBtn').addEventListener('click', function(){   /* v8.8: back to Auto */
+  perfSettings.quality = PERF_DEFAULTS.quality; savePerfSettings();
+  perfLastChangeAt = performance.now();
+  perfIgnoreUntil = performance.now()+1200;
+  perfLowSince = perfHighSince = 0;
+  applyQuality(); sfx.click();
+  var msg = '↺ Graphics quality reset to Auto' +
+    (perfSettings.battery ? ' (Battery Saver is still on: Performance + 30 FPS cap)' : '');
+  if (mode==='menu') menuStatus(msg); else toast(msg);
+});
 $('setShowFps').addEventListener('change', function(){
   perfSettings.showFps = this.checked; savePerfSettings(); applyQuality();
 });
@@ -15885,6 +16682,7 @@ syncAudioUI();
 syncSensUI();   /* v8.4: menu sliders show saved values at load */
 syncFovUI();   /* v8.6: menu FOV slider shows saved value at load */
 syncLeftyUI();   /* v8.7: menu toggle shows saved choice at load */
+syncPerfUI();   /* v8.8: menu selector shows saved choice at load */
 
 /* portrait rotate hint: friendly, never blocks play, hides itself */
 var rotateHintTimer = null;
@@ -15980,7 +16778,22 @@ $('downloadBtn').addEventListener('click', function(){
     var clone = document.documentElement.cloneNode(true);
     Array.from(clone.querySelectorAll('canvas')).forEach(function(c){ c.parentNode.removeChild(c); });
     var hud = clone.querySelector('#hud'); if (hud) hud.classList.add('hidden');
-    var menu = clone.querySelector('#menuOverlay'); if (menu) menu.classList.remove('hidden');
+    var menu = clone.querySelector('#menuOverlay'); if (menu) menu.classList.add('hidden');   /* v8.9: gate first */
+    /* v9.0: standalone opens on the gate, then the clean home menu */
+    ['#screenPlay','#screenAccount','#screenSettings','#screenHow','#screenMore'].forEach(function(sel){
+      var el=clone.querySelector(sel); if (el) el.classList.add('hidden');
+    });
+    var homeC = clone.querySelector('#menuHome'); if (homeC) homeC.classList.remove('hidden');
+    var whoC = clone.querySelector('#homeWho'); if (whoC) whoC.textContent='';
+    ['#howDetails','#updatesDetails','#sitesDetails','#achDetails'].forEach(function(sel){
+      var el=clone.querySelector(sel); if (el) el.removeAttribute('open');
+    });
+    var acctPanelC = clone.querySelector('#acctPanel'); if (acctPanelC) acctPanelC.classList.add('hidden');
+    var gateC = clone.querySelector('#gateOverlay'); if (gateC) gateC.classList.remove('hidden');
+    var gateBtnC = clone.querySelector('#gateContinueBtn'); if (gateBtnC) gateBtnC.classList.add('hidden');
+    var gateNameC = clone.querySelector('#gateContinueName'); if (gateNameC) gateNameC.textContent='\u25B6 Continue';
+    var gateSubC = clone.querySelector('#gateContinueSub'); if (gateSubC) gateSubC.textContent='';
+    var gateTagC = clone.querySelector('#gateSub'); if (gateTagC) gateTagC.textContent='Log in to open the start menu, bestie.';
     var end = clone.querySelector('#endOverlay'); if (end) end.classList.add('hidden');
     var toasts = clone.querySelector('#toasts'); if (toasts) toasts.innerHTML='';
     var cfeed = clone.querySelector('#chatFeed'); if (cfeed){ cfeed.innerHTML=''; cfeed.className=''; }
@@ -16025,6 +16838,9 @@ $('downloadBtn').addEventListener('click', function(){
       var el=clone.querySelector(sel); if (el) el.removeAttribute('checked');
     });
     var pqC = clone.querySelector('#perfQualitySeg'); if (pqC) pqC.innerHTML='';
+    /* v8.8: never bake this device's graphics quality choice into the download */
+    var mpqC = clone.querySelector('#menuPerfQualitySeg'); if (mpqC) mpqC.innerHTML='';
+    var mpnC = clone.querySelector('#menuPerfNote'); if (mpnC) mpnC.textContent='';
     var rsC = clone.querySelector('#radarSizeSeg'); if (rsC) rsC.innerHTML='';
     var rcC = clone.querySelector('#radarCallout'); if (rcC) rcC.textContent = 'Mid';
     var pnC = clone.querySelector('#perfNote'); if (pnC) pnC.textContent='';
@@ -16151,17 +16967,17 @@ $('downloadBtn').addEventListener('click', function(){
         var sm = el.querySelector('.sm'); if (sm) sm.textContent = [12,6,4][i]; }
     });
     var hurt = clone.querySelector('#hurtVignette'); if (hurt) hurt.removeAttribute('style');
-    ['#botNote','#botNote2','#modeNote','#modeNote2','#mapNote','#mapNote2','#todNote','#todNote2'].forEach(function(sel){
+    ['#botNote','#modeNote','#mapNote','#todNote']   /* v9.1 */.forEach(function(sel){
       var el=clone.querySelector(sel); if (el) el.textContent='';
     });
-    ['#botFillSeg','#botFillSeg2','#botDiffSeg','#botDiffSeg2','#modeSeg','#modeSeg2','#mapSeg','#mapSeg2','#todSeg','#todSeg2']
+    ['#botFillSeg','#botDiffSeg','#modeSeg','#mapSeg','#todSeg','#todSeg2']   /* v9.1 */
     .forEach(function(sel){
       var el=clone.querySelector(sel); if (el) el.innerHTML='';   /* rebuilt on load */
     });
     var tsC = clone.querySelector('#teamScore'); if (tsC) tsC.innerHTML='';
     var gtC = clone.querySelector('#goalText'); if (gtC) gtC.textContent='FIRST TO 10 KO';
     var status = clone.querySelector('#menuStatus');
-    if (status){ status.textContent='One player creates a room and shares the 6-letter code. Friends join from anywhere — guest play needs no account; local accounts (👤 Account) are optional and stay on this device.'; status.className=''; }
+    if (status){ status.textContent='One player creates a room and shares the 6-letter code. Friends join from anywhere — everyone logs in with a device-local account first (👤 ACCOUNT on the main menu for your profile, XP and export/import).'; status.className=''; }
     var nameIn = clone.querySelector('#nameInput');
     if (nameIn){ nameIn.setAttribute('value', 'Han'); nameIn.removeAttribute('disabled'); }
     /* v6.0/v6.1: never bake accounts, usernames, identity badges or profile
@@ -16204,9 +17020,9 @@ $('downloadBtn').addEventListener('click', function(){
       var el=clone.querySelector(sel); if (el) el.removeAttribute('value');
     });
     var acctMsgC = clone.querySelector('#acctMsg'); if (acctMsgC) acctMsgC.textContent='';
-    var acctWhoC = clone.querySelector('#acctWhoName'); if (acctWhoC) acctWhoC.textContent='Playing as Guest';
+    var acctWhoC = clone.querySelector('#acctWhoName'); if (acctWhoC) acctWhoC.textContent='Not logged in';
     var acctSubC = clone.querySelector('#acctWhoSub');
-    if (acctSubC) acctSubC.textContent='Guest play works as before — log in to earn XP (+10/KO, +25 finish, +50 win) and unlock player titles and weapon finishes.';   /* v7.0/v7.1 */
+    if (acctSubC) acctSubC.textContent='Log in on the account screen to play and earn XP (+10/KO, +25 finish, +50 win) and unlock player titles and weapon finishes.';   /* v7.0/v7.1 */
     var acctAvC = clone.querySelector('#acctAvatar');
     if (acctAvC){ acctAvC.textContent='?'; acctAvC.removeAttribute('style'); }
     var acctProfC = clone.querySelector('#acctProfile'); if (acctProfC) acctProfC.classList.add('hidden');
@@ -16812,7 +17628,7 @@ window.__arenaState = function(){
     }) };
 };
 backToMenu();
-menuStatus('One player creates a room and shares the 6-letter code. Friends join from anywhere — guest play needs no account; local accounts (👤 Account) are optional and stay on this device.');
+menuStatus('One player creates a room and shares the 6-letter code. Friends join from anywhere — everyone logs in with a device-local account first (👤 ACCOUNT on the main menu for your profile, XP and export/import).');
 requestAnimationFrame(animate);
 })();
 </script>
